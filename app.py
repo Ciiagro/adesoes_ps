@@ -1660,6 +1660,7 @@ def admin_todos_processos_eleitorais():
         com_processo=com_processo,
         sem_processo=sem_processo,
         ano_limite=ano_limite,
+        hoje=datetime.now().date(),
         total_sem_processo=len(sem_processo_todos),
         situacao_label=sind.SITUACAO_PROCESSO_LABEL,
     )
