@@ -51,11 +51,11 @@
   <div class="info-grid">
     <label style="grid-column:1/-1;">
       <span class="rot" style="display:block;margin-bottom:5px;">Presidente eleito</span>
-      <input type="text" name="presidente_eleito" value="{{ processo.presidente_eleito or '' if processo else '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="text" name="presidente_eleito" maxlength="150" value="{{ processo.presidente_eleito or '' if processo else '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label style="grid-column:1/-1;">
       <span class="rot" style="display:block;margin-bottom:5px;">Secretário(a) eleito(a)</span>
-      <input type="text" name="secretario_eleito" value="{{ processo.secretario_eleito or '' if processo else '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="text" name="secretario_eleito" maxlength="150" value="{{ processo.secretario_eleito or '' if processo else '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
   </div>
 
@@ -95,7 +95,7 @@
       `<select name="membro_cargo" style="flex:1;min-width:200px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">` +
       opcoesCargo(cargoSelecionado) +
       `</select>` +
-      `<input type="text" name="membro_nome" placeholder="Nome" value="${nome ? nome.replace(/"/g, '&quot;') : ''}" style="flex:2;min-width:200px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">` +
+      `<input type="text" name="membro_nome" maxlength="150" placeholder="Nome" value="${nome ? nome.replace(/"/g, '&quot;') : ''}" style="flex:2;min-width:200px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">` +
       `<button type="button" class="remover-membro secundario" style="padding:8px 12px;">✖</button>`;
     linha.querySelector('.remover-membro').addEventListener('click', () => linha.remove());
     lista.appendChild(linha);

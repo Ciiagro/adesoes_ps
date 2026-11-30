@@ -48,14 +48,14 @@
 {% if sem_processo %}
 <details open style="margin-top:20px;">
   <summary style="cursor:pointer;font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--danger);padding:6px 0;">
-    Sem processo cadastrado — mandato vencendo em 2025/2026 ({{ sem_processo|length }})
+    Sem processo cadastrado — mandato vencido ou vencendo até {{ ano_limite }} ({{ sem_processo|length }})
   </summary>
   <p class="sub" style="margin:4px 0 10px;">
     Prioridade: sindicatos sem nenhum processo eleitoral cadastrado e cujo mandato atual
-    vence (ou já venceu) em 2025 ou 2026, do mais urgente pro menos urgente.
+    já venceu ou vence até o fim de {{ ano_limite }}, do mais urgente pro menos urgente.
     {% if total_sem_processo > sem_processo|length %}
     Há mais {{ total_sem_processo - sem_processo|length }} sindicato(s) sem processo cadastrado,
-    mas com mandato vencendo depois de 2026 (não listados aqui por não serem prioridade agora).
+    mas com mandato vencendo depois de {{ ano_limite }} ou sem data de fim informada (não listados aqui).
     {% endif %}
   </p>
   <table style="margin-top:10px;">
@@ -82,7 +82,7 @@
 {% elif total_sem_processo %}
 <p class="vazio" style="margin-top:20px;">
   {{ total_sem_processo }} sindicato(s) sem processo cadastrado, mas nenhum com mandato
-  vencendo em 2025/2026 — nada urgente por enquanto.
+  vencido ou vencendo até {{ ano_limite }} — nada urgente por enquanto.
 </p>
 {% endif %}
 {% endblock %}

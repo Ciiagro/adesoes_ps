@@ -1,5 +1,7 @@
 import os
+import re
 import secrets
+import unicodedata
 from datetime import datetime
 from io import BytesIO
 
@@ -1587,6 +1589,7 @@ def admin_sindicato_novo():
         cod_ibges_selecionados = [int(v) for v in request.form.getlist("municipios")]
 
         try:
+            sind.validar_formulario(request.form)
             sindicato, total = sind.criar_sindicato_com_municipios(
                 db, request.form.get("nome", ""), request.form,
                 cod_ibges_selecionados,
@@ -1622,7 +1625,10 @@ def admin_sindicato_ficha_individual(sindicato_id):
         abort(404)
 
     conteudo = sind.gerar_ficha_sindicato_pdf(db, sindicato)
-    nome_arquivo = f"Ficha_{sindicato.nome}_{datetime.now():%Y-%m-%d}.pdf".replace(" ", "_")
+    # o nome do arquivo vai no cabeçalho da resposta, que não aceita símbolos como "–" ou aspas
+    nome_simples = unicodedata.normalize("NFKD", sindicato.nome).encode("ascii", "ignore").decode()
+    nome_simples = re.sub(r"[^A-Za-z0-9.-]+", "_", nome_simples).strip("_") or "Sindicato"
+    nome_arquivo = f"Ficha_{nome_simples}_{datetime.now():%Y-%m-%d}.pdf"
 
     return Response(
         conteudo,
@@ -1643,7 +1649,9 @@ def admin_todos_processos_eleitorais():
     sindicatos_processos = sind.listar_sindicatos_com_processo_recente(db)
     com_processo = [(s, p) for s, p in sindicatos_processos if p is not None]
     sem_processo_todos = [s for s, p in sindicatos_processos if p is None]
-    sem_processo = sind.filtrar_e_ordenar_por_mandato_vencendo(sem_processo_todos, anos=(2025, 2026))
+    # prioridade: mandato já vencido (de qualquer ano) ou que vence até o fim do ano que vem
+    ano_limite = datetime.now().year + 1
+    sem_processo = sind.filtrar_e_ordenar_por_mandato_vencendo(sem_processo_todos, anos=range(1, ano_limite + 1))
 
     return render_template(
         "admin_todos_processos_eleitorais.html",
@@ -1651,6 +1659,7 @@ def admin_todos_processos_eleitorais():
         apenas_sindicatos=(gestao_sindicato_logado() and not admin_logado()),
         com_processo=com_processo,
         sem_processo=sem_processo,
+        ano_limite=ano_limite,
         total_sem_processo=len(sem_processo_todos),
         situacao_label=sind.SITUACAO_PROCESSO_LABEL,
     )
@@ -1730,6 +1739,11 @@ def admin_processo_eleitoral_novo(sindicato_id):
 
     if request.method == "POST":
         alterado_por = request.form.get("alterado_por", "").strip() or "não informado"
+        try:
+            sind.validar_formulario(request.form)
+        except ValueError as erro:
+            flash(str(erro))
+            return redirect(url_for("admin_processo_eleitoral_novo", sindicato_id=sindicato_id))
         processo = sind.criar_processo_eleitoral(db, sindicato_id, request.form, alterado_por)
         if processo.situacao == "posse_realizada" and processo.posse_data and processo.mandato_fim:
             flash("Processo eleitoral cadastrado — e já virou o mandato atual do sindicato.")
@@ -1764,6 +1778,11 @@ def admin_processo_eleitoral_editar(sindicato_id, processo_id):
 
     if request.method == "POST":
         alterado_por = request.form.get("alterado_por", "").strip() or "não informado"
+        try:
+            sind.validar_formulario(request.form)
+        except ValueError as erro:
+            flash(str(erro))
+            return redirect(url_for("admin_processo_eleitoral_editar", sindicato_id=sindicato_id, processo_id=processo_id))
         sind.atualizar_processo_eleitoral(db, processo, request.form, alterado_por)
         if processo.situacao == "posse_realizada" and processo.posse_data and processo.mandato_fim:
             flash("Processo eleitoral atualizado — e já virou o mandato atual do sindicato.")
@@ -2133,7 +2152,8 @@ def admin_sindicato_grupo_editar(sindicato_id):
     if request.method == "POST":
         alterado_por = request.form.get("alterado_por", "").strip() or "não informado"
         try:
-            sind.renomear_sindicato(db, sindicato, request.form.get("nome", ""))
+            sind.validar_formulario(request.form)
+            renomeado = sind.renomear_sindicato(db, sindicato, request.form.get("nome", ""))
         except ValueError as erro:
             flash(str(erro))
             return redirect(url_for("admin_sindicato_grupo_editar", sindicato_id=sindicato_id))
@@ -2167,6 +2187,8 @@ def admin_sindicato_grupo_editar(sindicato_id):
             flash(f"Dados atualizados em {total} de {qtd} município(s) vinculado(s) a {sindicato.nome}.")
         elif sindicato.presidente_nascimento != nascimento_antes:
             flash("Data de nascimento do presidente atualizada.")
+        elif renomeado:
+            flash("Nome do sindicato atualizado.")
         else:
             flash("Nenhum campo foi alterado.")
         return redirect(url_for("admin_sindicato_grupo_editar", sindicato_id=sindicato_id))
@@ -2209,6 +2231,12 @@ def admin_sindicato_municipios_vinculo(sindicato_id):
     if not sindicato:
         abort(404)
 
+    try:
+        sind.validar_formulario(request.form)
+    except ValueError as erro:
+        flash(str(erro))
+        return redirect(url_for("admin_sindicato_grupo_editar", sindicato_id=sindicato_id))
+
     alterado_por = request.form.get("alterado_por", "").strip() or "não informado"
 
     cod_ibge_remover = request.form.get("remover_cod_ibge", type=int)
@@ -2246,6 +2274,11 @@ def admin_sindicato_editar(cod_ibge):
         abort(404)
 
     if request.method == "POST":
+        try:
+            sind.validar_formulario(request.form)
+        except ValueError as erro:
+            flash(str(erro))
+            return redirect(url_for("admin_sindicato_editar", cod_ibge=cod_ibge))
         alterado_por = request.form.get("alterado_por", "").strip() or "não informado"
         mudou = sind.salvar_edicao(
             db, municipio, request.form,

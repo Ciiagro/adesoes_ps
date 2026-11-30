@@ -6,6 +6,7 @@ As rotas Flask (em app.py) só chamam essas funções.
 import re
 from datetime import datetime, date, timedelta
 from io import BytesIO
+from xml.sax.saxutils import escape
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
@@ -68,6 +69,44 @@ COLUNAS_EXPORTACAO = [
     ("telefone_vice_presidente", "Telefone do Vice-Presidente Regional"),
     ("email_vice_presidente", "E-mail do Vice-Presidente Regional"),
 ]
+
+
+def _pdf(texto):
+    """Texto digitado por alguém, pronto pra entrar num PDF: sem isso, um "<"
+    no nome é lido como comando de formatação e o PDF inteiro falha."""
+    return escape(str(texto or ""))
+
+
+def validar_formulario(form):
+    """Confere o que foi digitado ANTES de gravar qualquer coisa. Levanta
+    ValueError com uma mensagem clara se algum texto passar do tamanho que o
+    banco aceita ou se uma coordenada estiver fora do limite."""
+    limites = {
+        "nome": ("Nome do sindicato", SindicatoRural.nome),
+        "sindicato_novo": ("Nome do sindicato novo", SindicatoRural.nome),
+        "endereco": ("Endereço", SindicatoRural.endereco),
+        "regiao_faec": ("Região FAEC", SindicatoRural.regiao_faec),
+        "alterado_por": ("Alterado por", HistoricoSindicato.alterado_por),
+        "presidente_eleito": ("Presidente eleito", ProcessoEleitoral.presidente_eleito),
+        "secretario_eleito": ("Secretário(a) eleito(a)", ProcessoEleitoral.secretario_eleito),
+        "membro_cargo": ("Cargo da diretoria", DiretoriaMembro.cargo),
+        "membro_nome": ("Nome de membro da diretoria", DiretoriaMembro.nome),
+    }
+    for campo, rotulo in CAMPOS_EDITAVEIS.items():
+        limites[campo] = (rotulo, getattr(MunicipioSindicato, campo))
+
+    for campo, (rotulo, coluna) in limites.items():
+        maximo = coluna.type.length
+        for valor in form.getlist(campo):
+            tamanho = len(valor.strip())
+            if tamanho > maximo:
+                raise ValueError(f"{rotulo}: o limite é de {maximo} caracteres (foram digitados {tamanho}).")
+
+    for campo, rotulo, limite in (("latitude", "Latitude", 90), ("longitude", "Longitude", 180)):
+        numero = _texto_para_float(form.get(campo))
+        # "not (...)" também recusa valores como "nan"
+        if numero is not None and not (-limite <= numero <= limite):
+            raise ValueError(f"{rotulo} precisa estar entre -{limite} e {limite}.")
 
 
 def _limpar(valor):
@@ -807,7 +846,8 @@ def renomear_sindicato(db, sindicato, novo_nome):
     novo_nome = _limpar(novo_nome)
     if not novo_nome:
         raise ValueError("O nome do sindicato não pode ficar em branco.")
-    if novo_nome.lower() == (sindicato.nome or "").lower():
+    # comparação exata: trocar só maiúsculas/minúsculas também é uma correção
+    if novo_nome == sindicato.nome:
         return False
     existente = (
         db.query(SindicatoRural)
@@ -1195,9 +1235,9 @@ def montar_estrutura_ficha(db):
 
 
 def _ficha_faixa_regiao(nome_regiao, vice_presidente):
-    linhas = [[Paragraph(nome_regiao.upper(), _ficha_regiao_style)]]
+    linhas = [[Paragraph(_pdf(nome_regiao.upper()), _ficha_regiao_style)]]
     if vice_presidente:
-        linhas.append([Paragraph(f"VICE-PRESIDENTE REGIONAL – {vice_presidente}", _ficha_vice_style)])
+        linhas.append([Paragraph(f"VICE-PRESIDENTE REGIONAL – {_pdf(vice_presidente)}", _ficha_vice_style)])
     t = Table(linhas, colWidths=[_FICHA_COL1 + _FICHA_COL2])
     estilo = [
         ("BACKGROUND", (0, 0), (-1, -1), _FICHA_CINZA),
@@ -1222,8 +1262,8 @@ def _ficha_tabela_regiao(sindicatos_dict):
             rotulo += f" ({info['presidente']})"
         municipios_txt = " - ".join(info["municipios"])
         dados.append([
-            Paragraph(rotulo, _ficha_sindicato_style),
-            Paragraph(municipios_txt, _ficha_municipios_style),
+            Paragraph(_pdf(rotulo), _ficha_sindicato_style),
+            Paragraph(_pdf(municipios_txt), _ficha_municipios_style),
         ])
 
     t = Table(dados, colWidths=[_FICHA_COL1, _FICHA_COL2], repeatRows=1)
@@ -1342,12 +1382,12 @@ def montar_estrutura_relatorio_contatos(db):
 
 
 def _relatorio_faixa_regiao(nome_regiao, vice_presidente, telefone_vice):
-    linhas = [[Paragraph(nome_regiao.upper(), _ficha_regiao_style)]]
+    linhas = [[Paragraph(_pdf(nome_regiao.upper()), _ficha_regiao_style)]]
     if vice_presidente:
         texto_vice = f"VICE-PRESIDENTE REGIONAL – {vice_presidente}"
         if telefone_vice:
             texto_vice += f" – telefone {telefone_vice}"
-        linhas.append([Paragraph(texto_vice, _ficha_vice_style)])
+        linhas.append([Paragraph(_pdf(texto_vice), _ficha_vice_style)])
     t = Table(linhas, colWidths=[_RELATORIO_LARGURA_TOTAL])
     estilo = [
         ("BACKGROUND", (0, 0), (-1, -1), _FICHA_CINZA),
@@ -1370,10 +1410,10 @@ def _relatorio_tabela_contatos(sindicatos_dict):
     for nome_sindicato in sorted(sindicatos_dict.keys()):
         info = sindicatos_dict[nome_sindicato]
         dados.append([
-            Paragraph(nome_sindicato, _ficha_sindicato_style),
-            Paragraph(info["presidente"] or "—", _ficha_municipios_style),
-            Paragraph(info["telefone"] or "—", _ficha_municipios_style),
-            Paragraph(info["email"] or "—", _ficha_municipios_style),
+            Paragraph(_pdf(nome_sindicato), _ficha_sindicato_style),
+            Paragraph(_pdf(info["presidente"] or "—"), _ficha_municipios_style),
+            Paragraph(_pdf(info["telefone"] or "—"), _ficha_municipios_style),
+            Paragraph(_pdf(info["email"] or "—"), _ficha_municipios_style),
         ])
 
     t = Table(dados, colWidths=_RELATORIO_COLS, repeatRows=1)
@@ -1516,7 +1556,7 @@ def _chips_municipios(municipios, por_linha=3, largura_total_mm=180):
     if linhas and len(linhas[-1]) < por_linha:
         linhas[-1] += [""] * (por_linha - len(linhas[-1]))
 
-    dados = [[Paragraph(nome, estilo_chip) if nome else "" for nome in linha] for linha in linhas]
+    dados = [[Paragraph(_pdf(nome), estilo_chip) if nome else "" for nome in linha] for linha in linhas]
     largura_col = (largura_total_mm / por_linha) * mm
     tabela = Table(dados, colWidths=[largura_col] * por_linha)
     estilo_cmds = [
@@ -1574,9 +1614,9 @@ def gerar_ficha_sindicato_pdf(db, sindicato):
     else:
         titulo_txt = f"SINDICATO RURAL DE {nome_upper}"
     subtitulo_txt = (referencia.regiao_faec.upper() if referencia and referencia.regiao_faec else "").strip()
-    cabecalho_linhas = [[Paragraph(titulo_txt, titulo_style)]]
+    cabecalho_linhas = [[Paragraph(_pdf(titulo_txt), titulo_style)]]
     if subtitulo_txt:
-        cabecalho_linhas.append([Paragraph(subtitulo_txt, subtitulo_style)])
+        cabecalho_linhas.append([Paragraph(_pdf(subtitulo_txt), subtitulo_style)])
     cabecalho = Table(cabecalho_linhas, colWidths=[largura_pagina_mm * mm])
     estilo_cabecalho = [
         ("BACKGROUND", (0, 0), (-1, -1), cor_cabecalho),
@@ -1595,8 +1635,8 @@ def gerar_ficha_sindicato_pdf(db, sindicato):
     texto_situacao = "Ativo" if sindicato.ativo else "Inativo"
     linhas_dados.append(("Situação", f'<font color="{cor_situacao_hex}"><b>{texto_situacao}</b></font>' if not sindicato.ativo else texto_situacao, False))
     if referencia and referencia.presidente_nome:
-        linhas_dados.append(("Presidente", _titulo_capitalizado(referencia.presidente_nome), True))
-    linhas_dados.append(("Secretário(a)", _titulo_capitalizado(referencia.secretario_nome) if referencia and referencia.secretario_nome else "", False))
+        linhas_dados.append(("Presidente", _pdf(_titulo_capitalizado(referencia.presidente_nome)), True))
+    linhas_dados.append(("Secretário(a)", _pdf(_titulo_capitalizado(referencia.secretario_nome)) if referencia and referencia.secretario_nome else "", False))
 
     inicio_txt = sindicato.gestao_inicio.strftime("%d/%m/%Y") if sindicato.gestao_inicio else "não informado"
     fim_txt = sindicato.gestao_fim.strftime("%d/%m/%Y") if sindicato.gestao_fim else "atual"
@@ -1610,20 +1650,20 @@ def gerar_ficha_sindicato_pdf(db, sindicato):
 
     # --- Contato do sindicato ---
     if referencia and (referencia.telefone1 or referencia.telefone2):
-        linhas_dados.append(("Telefone(s) do sindicato", " / ".join(filter(None, [referencia.telefone1, referencia.telefone2])), False))
+        linhas_dados.append(("Telefone(s) do sindicato", _pdf(" / ".join(filter(None, [referencia.telefone1, referencia.telefone2]))), False))
     if referencia and any([referencia.email1, referencia.email2, referencia.email3, referencia.email4]):
-        linhas_dados.append(("E-mail(s) do sindicato", " / ".join(filter(None, [
-            referencia.email1, referencia.email2, referencia.email3, referencia.email4])), False))
+        linhas_dados.append(("E-mail(s) do sindicato", _pdf(" / ".join(filter(None, [
+            referencia.email1, referencia.email2, referencia.email3, referencia.email4]))), False))
 
     # --- Vice-Presidente Regional (pessoa distinta, contato próprio) ---
     if referencia and referencia.vice_presidente_texto:
-        linhas_dados.append(("Vice-Presidente Regional", _titulo_capitalizado(referencia.vice_presidente_texto), False))
+        linhas_dados.append(("Vice-Presidente Regional", _pdf(_titulo_capitalizado(referencia.vice_presidente_texto)), False))
     if referencia and referencia.telefone_vice_presidente:
-        linhas_dados.append(("Telefone do Vice-Presidente Regional", referencia.telefone_vice_presidente, False))
+        linhas_dados.append(("Telefone do Vice-Presidente Regional", _pdf(referencia.telefone_vice_presidente), False))
     if referencia and referencia.email_vice_presidente:
-        linhas_dados.append(("E-mail do Vice-Presidente Regional", referencia.email_vice_presidente, False))
+        linhas_dados.append(("E-mail do Vice-Presidente Regional", _pdf(referencia.email_vice_presidente), False))
 
-    linhas_dados.append(("Endereço", _titulo_capitalizado(sindicato.endereco) or "não informado", False))
+    linhas_dados.append(("Endereço", _pdf(_titulo_capitalizado(sindicato.endereco) or "não informado"), False))
     if sindicato.latitude and sindicato.longitude:
         linhas_dados.append(("Localização", f"{sindicato.latitude}, {sindicato.longitude}", False))
 

@@ -41,7 +41,7 @@
     </label>
     <label style="grid-column:1/-1;">
       <span class="rot" style="display:block;margin-bottom:5px;">Ou digite o nome de um sindicato novo (tem prioridade sobre o campo acima)</span>
-      <input type="text" name="sindicato_novo" placeholder="Ex.: Sindicato Rural de..." style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="text" name="sindicato_novo" maxlength="150" placeholder="Ex.: Sindicato Rural de..." style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
   </div>
 
@@ -49,35 +49,35 @@
   <div class="info-grid">
     <label style="grid-column:1/-1;">
       <span class="rot" style="display:block;margin-bottom:5px;">Presidente do Sindicato</span>
-      <input type="text" name="presidente_nome" value="{{ municipio.presidente_nome or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="text" name="presidente_nome" maxlength="150" value="{{ municipio.presidente_nome or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label style="grid-column:1/-1;">
       <span class="rot" style="display:block;margin-bottom:5px;">Secretário(a) do Sindicato</span>
-      <input type="text" name="secretario_nome" value="{{ municipio.secretario_nome or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="text" name="secretario_nome" maxlength="150" value="{{ municipio.secretario_nome or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label>
       <span class="rot" style="display:block;margin-bottom:5px;">Telefone 1</span>
-      <input type="text" name="telefone1" value="{{ municipio.telefone1 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="text" name="telefone1" maxlength="60" value="{{ municipio.telefone1 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label>
       <span class="rot" style="display:block;margin-bottom:5px;">Telefone 2</span>
-      <input type="text" name="telefone2" value="{{ municipio.telefone2 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="text" name="telefone2" maxlength="60" value="{{ municipio.telefone2 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label>
       <span class="rot" style="display:block;margin-bottom:5px;">E-mail 1</span>
-      <input type="email" name="email1" value="{{ municipio.email1 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="email" name="email1" maxlength="120" value="{{ municipio.email1 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label>
       <span class="rot" style="display:block;margin-bottom:5px;">E-mail 2</span>
-      <input type="email" name="email2" value="{{ municipio.email2 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="email" name="email2" maxlength="120" value="{{ municipio.email2 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label>
       <span class="rot" style="display:block;margin-bottom:5px;">E-mail 3</span>
-      <input type="email" name="email3" value="{{ municipio.email3 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="email" name="email3" maxlength="120" value="{{ municipio.email3 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label>
       <span class="rot" style="display:block;margin-bottom:5px;">E-mail 4</span>
-      <input type="email" name="email4" value="{{ municipio.email4 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="email" name="email4" maxlength="120" value="{{ municipio.email4 or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
   </div>
 
@@ -90,15 +90,15 @@
   <div class="info-grid">
     <label style="grid-column:1/-1;">
       <span class="rot" style="display:block;margin-bottom:5px;">Vice-Presidente Regional</span>
-      <input type="text" name="vice_presidente_texto" value="{{ municipio.vice_presidente_texto or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="text" name="vice_presidente_texto" maxlength="400" value="{{ municipio.vice_presidente_texto or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label>
       <span class="rot" style="display:block;margin-bottom:5px;">Telefone</span>
-      <input type="text" name="telefone_vice_presidente" value="{{ municipio.telefone_vice_presidente or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="text" name="telefone_vice_presidente" maxlength="60" value="{{ municipio.telefone_vice_presidente or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label>
       <span class="rot" style="display:block;margin-bottom:5px;">E-mail</span>
-      <input type="email" name="email_vice_presidente" value="{{ municipio.email_vice_presidente or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <input type="email" name="email_vice_presidente" maxlength="120" value="{{ municipio.email_vice_presidente or '' }}" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
   </div>
 

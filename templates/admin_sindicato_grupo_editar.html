@@ -227,17 +227,17 @@
     <h2><span class="n">1</span> Dados principais</h2>
     <div class="cad-grid">
       <label class="c12">Nome do sindicato
-        <input type="text" name="nome" value="{{ sindicato.nome }}" required>
+        <input type="text" name="nome" maxlength="150" value="{{ sindicato.nome }}" required>
       </label>
       {% if municipios %}
       <label class="c6">Presidente do Sindicato
-        <input type="text" name="presidente_nome" value="{{ referencia.presidente_nome or '' }}">
+        <input type="text" name="presidente_nome" maxlength="150" value="{{ referencia.presidente_nome or '' }}">
       </label>
       <label class="c6">Data de nascimento do presidente
         <input type="date" name="presidente_nascimento" value="{{ sindicato.presidente_nascimento or '' }}">
       </label>
       <label class="c12">Secretário(a) do Sindicato
-        <input type="text" name="secretario_nome" value="{{ referencia.secretario_nome or '' }}" placeholder="Digite o nome do secretário(a)">
+        <input type="text" name="secretario_nome" maxlength="150" value="{{ referencia.secretario_nome or '' }}" placeholder="Digite o nome do secretário(a)">
       </label>
       {% endif %}
     </div>
@@ -254,7 +254,7 @@
         <span class="ajuda">Deixe em branco se ainda está no cargo.</span>
       </label>
       <label class="c3">Região FAEC do sindicato
-        <input type="text" name="regiao_faec" value="{{ sindicato.regiao_faec or '' }}" list="lista-regioes-faec" placeholder="Ex.: Região Norte">
+        <input type="text" name="regiao_faec" maxlength="100" value="{{ sindicato.regiao_faec or '' }}" list="lista-regioes-faec" placeholder="Ex.: Região Norte">
         <datalist id="lista-regioes-faec">
           {% for r in regioes_faec %}<option value="{{ r }}">{% endfor %}
         </datalist>
@@ -277,27 +277,27 @@
       {% if municipios %}
       <h3 class="cad-sub">Contato do Sindicato</h3>
       <div class="cad-grid">
-        <label class="c6">Telefone 1<input type="text" name="telefone1" value="{{ referencia.telefone1 or '' }}"></label>
-        <label class="c6">Telefone 2<input type="text" name="telefone2" value="{{ referencia.telefone2 or '' }}"></label>
-        <label class="c6">E-mail 1<input type="email" name="email1" value="{{ referencia.email1 or '' }}"></label>
-        <label class="c6">E-mail 2<input type="email" name="email2" value="{{ referencia.email2 or '' }}"></label>
-        <label class="c6">E-mail 3<input type="email" name="email3" value="{{ referencia.email3 or '' }}"></label>
-        <label class="c6">E-mail 4<input type="email" name="email4" value="{{ referencia.email4 or '' }}"></label>
+        <label class="c6">Telefone 1<input type="text" name="telefone1" maxlength="60" value="{{ referencia.telefone1 or '' }}"></label>
+        <label class="c6">Telefone 2<input type="text" name="telefone2" maxlength="60" value="{{ referencia.telefone2 or '' }}"></label>
+        <label class="c6">E-mail 1<input type="email" name="email1" maxlength="120" value="{{ referencia.email1 or '' }}"></label>
+        <label class="c6">E-mail 2<input type="email" name="email2" maxlength="120" value="{{ referencia.email2 or '' }}"></label>
+        <label class="c6">E-mail 3<input type="email" name="email3" maxlength="120" value="{{ referencia.email3 or '' }}"></label>
+        <label class="c6">E-mail 4<input type="email" name="email4" maxlength="120" value="{{ referencia.email4 or '' }}"></label>
       </div>
 
       <h3 class="cad-sub">Vice-Presidente Regional</h3>
       <p class="cad-nota">Pessoa responsável pela região (às vezes é também presidente de algum sindicato). O contato abaixo é dela(e) no papel de vice-presidente/diretor(a) regional, separado do contato do sindicato.</p>
       <div class="cad-grid">
-        <label class="c6">Vice-Presidente Regional<input type="text" name="vice_presidente_texto" value="{{ referencia.vice_presidente_texto or '' }}"></label>
-        <label class="c6">Telefone<input type="text" name="telefone_vice_presidente" value="{{ referencia.telefone_vice_presidente or '' }}"></label>
-        <label class="c6">E-mail<input type="email" name="email_vice_presidente" value="{{ referencia.email_vice_presidente or '' }}"></label>
+        <label class="c6">Vice-Presidente Regional<input type="text" name="vice_presidente_texto" maxlength="400" value="{{ referencia.vice_presidente_texto or '' }}"></label>
+        <label class="c6">Telefone<input type="text" name="telefone_vice_presidente" maxlength="60" value="{{ referencia.telefone_vice_presidente or '' }}"></label>
+        <label class="c6">E-mail<input type="email" name="email_vice_presidente" maxlength="120" value="{{ referencia.email_vice_presidente or '' }}"></label>
       </div>
       {% endif %}
 
       <h3 class="cad-sub">Endereço, localização e foto do presidente</h3>
       <div class="cad-grid">
         <label class="c12">Endereço da sede
-          <input type="text" name="endereco" value="{{ sindicato.endereco or '' }}" placeholder="Rua, número, bairro, município">
+          <input type="text" name="endereco" maxlength="300" value="{{ sindicato.endereco or '' }}" placeholder="Rua, número, bairro, município">
         </label>
         <label class="c3">Latitude<input type="text" name="latitude" value="{{ sindicato.latitude or '' }}" placeholder="Ex.: -4.2345678"></label>
         <label class="c3">Longitude<input type="text" name="longitude" value="{{ sindicato.longitude or '' }}" placeholder="Ex.: -38.9876543"></label>
