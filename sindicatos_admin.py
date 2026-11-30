@@ -403,7 +403,8 @@ def dados_mapa_sindicatos(db, regiao_filtro=None):
             "lng": float(sindicato.longitude),
             "regiao": regiao,
             "cor": cor_por_regiao.get(regiao, "#6E6555"),
-            "municipios": [m.nome for m in municipios],
+            "municipios": sorted(m.nome for m in municipios),
+            "cod_municipios": [str(m.cod_ibge) for m in municipios],
         })
 
     return {

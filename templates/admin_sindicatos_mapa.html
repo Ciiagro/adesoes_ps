@@ -47,6 +47,8 @@
   .mp-lateral .nm{flex:1;min-width:0}
   .mp-lateral .qt{min-width:32px;text-align:center;background:#EAF3E6;color:#1F4D2F;border-radius:999px;padding:2px 9px;font-weight:700}
   @media (max-width:1100px){.mp-corpo{flex-direction:column;align-items:stretch}.mp-lateral{width:auto}}
+  .pp-tit{margin-top:8px;font-weight:700;color:#1F4D2F}
+  .pp-mun{margin:4px 0 0;padding:0 0 0 18px;max-height:150px;overflow:auto;line-height:1.5}
   .rot-mun{pointer-events:none}
   .rot-mun span b{font-weight:800}
   .rot-mun span em{font-style:normal;font-weight:600;font-size:9.5px;color:#2b4a30;margin-top:1px}
@@ -200,9 +202,26 @@
     maxZoom: 19
   }).addTo(mapaSindicatos);
 
+  // ao abrir o pin, os municípios do sindicato ficam contornados no mapa da direita
+  let geoMunicipios = null, destaque = null, sindicatoAberto = null;
+  function destacaMunicipios(s) {
+    if (destaque) { destaque.remove(); destaque = null; }
+    sindicatoAberto = s;
+    if (!s || !geoMunicipios) return;
+    const codigos = new Set(s.cod_municipios || []);
+    destaque = L.geoJSON(geoMunicipios, {
+      filter: f => codigos.has(String(f.properties.id)),
+      interactive: false,
+      style: { color: '#0B2414', weight: 3.5, opacity: 1, fillColor: s.cor, fillOpacity: 0.55 }
+    }).addTo(mapaRegioes);
+  }
+  const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
   // pin na sede do sindicato (usado nos dois mapas)
   function criaPin(s) {
-    const municipiosTxt = s.municipios.length ? s.municipios.join(', ') : 'nenhum município vinculado';
+    const listaMunicipios = s.municipios.length
+      ? '<ul class="pp-mun">' + s.municipios.map(m => `<li>${esc(m)}</li>`).join('') + '</ul>'
+      : '<div>Nenhum município vinculado</div>';
     const iconePin = L.divIcon({
       className: 'pin-sindicato',
       html: `<svg width="30" height="39" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg">
@@ -215,15 +234,16 @@
       popupAnchor: [0, -35],
     });
     return L.marker([s.lat, s.lng], { icon: iconePin, title: s.nome, zIndexOffset: 1000 }).bindPopup(
-      `<b>${s.nome}</b>${s.ativo ? '' : ' (inativo)'}<br>` +
-      `${s.regiao || 'sem região definida'}<br>` +
-      `Municípios: ${municipiosTxt}<br>` +
+      `<b>${esc(s.nome)}</b>${s.ativo ? '' : ' (inativo)'}<br>` +
+      `${esc(s.regiao || 'sem região definida')}` +
+      `<div class="pp-tit">Municípios do sindicato (${s.municipios.length})</div>` + listaMunicipios +
       `<div style="margin-top:8px;display:flex;gap:10px;">` +
       `<a href="${URL_EDITAR_TEMPLATE.replace('999999', s.id)}">✏️ Ver/editar</a>` +
       `<a href="${URL_FICHA_TEMPLATE.replace('999999', s.id)}" target="_blank">📄 Ficha em PDF</a>` +
       `</div>`,
-      { maxWidth: 300 }
-    );
+      { maxWidth: 300, minWidth: 220, autoPanPaddingTopLeft: [72, 12], autoPanPaddingBottomRight: [12, 12] }
+    ).on('popupopen', () => destacaMunicipios(s))
+     .on('popupclose', () => { if (sindicatoAberto === s) destacaMunicipios(null); });
   }
 
   if (sindicatos.length > 0) {
@@ -252,6 +272,7 @@
   fetch("{{ url_for('static', filename='ceara_municipios.geojson') }}")
     .then(r => r.json())
     .then(geojson => {
+      geoMunicipios = geojson;
       const camada = L.geoJSON(geojson, {
         pane: 'regioes',
         style: feature => {
@@ -411,6 +432,7 @@
         mapaRegioes.fitBounds(camada.getBounds(), { padding: [10, 10] });
       }
       atualizaRotulos();
+      destacaMunicipios(sindicatoAberto);
     });
 
   // botões no topo dos mapas
