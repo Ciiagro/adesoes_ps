@@ -1401,7 +1401,7 @@ def _resumo_mandatos(sindicatos):
 
 @app.route("/admin/sindicatos")
 def admin_sindicatos():
-    """Lista de municípios com o sindicato/presidente atual, com filtro por
+    """Lista de municípios e o sindicato responsável por cada um, com filtro por
     nome, região FAEC ou sindicato."""
     if not pode_ver_sindicatos():
         return redirect(url_for("admin_login"))
@@ -1424,30 +1424,15 @@ def admin_sindicatos():
     municipios = municipios[ini:ini + por_pagina]
     args_base = {"busca": busca, "regiao_faec": regiao_faec, "sindicato_id": sindicato_id or "", "por_pagina": por_pagina}
 
-    avisos_gestao = sind.sindicatos_com_gestao_vencendo(db) if gestao_sindicato_logado() else []
-    avisos_vencidos = [(s, dias) for s, dias in avisos_gestao if dias < 0]
-    avisos_a_vencer = [(s, dias) for s, dias in avisos_gestao if dias >= 0]
-    ids_vencidos = {s.id for s, _ in avisos_vencidos}
-    ids_breve = {s.id for s, _ in avisos_a_vencer}
     todos_mun = sind.listar_municipios(db, "", "", None)
     total_geral = len(todos_mun)
-    total_ativos = sum(1 for m in todos_mun if m.sindicato and m.sindicato.ativo)
-    _sinds = {x.id: x for x in sind.listar_sindicatos(db)}  # inclui sindicato sem município vinculado
-    total_sind = len(_sinds)
-    sind_ativos = sum(1 for x in _sinds.values() if x.ativo)
-    pct_ativos = round(100 * sind_ativos / total_sind) if total_sind else 0
-
-    # nomes dos municípios de cada sindicato (etiquetas da tabela)
-    muns_sind = {}
-    for m in todos_mun:
-        if m.sindicato:
-            muns_sind.setdefault(m.sindicato.id, []).append(m.nome)
+    sem_sindicato = [m for m in todos_mun if not m.sindicato]
+    # arredonda pra baixo: só mostra 100% quando todos têm sindicato
+    pct_atendidos = (100 * (total_geral - len(sem_sindicato)) // total_geral) if total_geral else 0
 
     return render_template(
         "admin_sindicatos.html",
-        muns_sind=muns_sind,
-        mand=_resumo_mandatos(_sinds.values()),
-        ids_vencidos=ids_vencidos, ids_breve=ids_breve, total_geral=total_geral, total_ativos=total_ativos, total_sind=total_sind, sind_ativos=sind_ativos, pct_ativos=pct_ativos,
+        total_geral=total_geral, sem_sindicato=sem_sindicato, pct_atendidos=pct_atendidos,
         pagina_ativa="sindicatos",
         municipios=municipios,
         total=total, pagina=pagina, paginas=paginas, por_pagina=por_pagina,
@@ -1459,9 +1444,6 @@ def admin_sindicatos():
         filtro_sindicato_id=sindicato_id,
         pode_editar_sindicatos=gestao_sindicato_logado(),
         apenas_sindicatos=(gestao_sindicato_logado() and not admin_logado()),
-        avisos_gestao=avisos_gestao,
-        avisos_vencidos=avisos_vencidos,
-        avisos_a_vencer=avisos_a_vencer,
     )
 
 
