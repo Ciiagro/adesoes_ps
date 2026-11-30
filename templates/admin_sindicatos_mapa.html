@@ -196,10 +196,17 @@
     maxZoom: 19
   }).addTo(mapaRegioes);
 
+  // camada própria dos municípios: na visão geral a transparência vale pra camada
+  // inteira, assim municípios da mesma região se juntam sem linha entre eles
+  const paneRegioes = mapaRegioes.createPane('regioes');
+  paneRegioes.style.zIndex = 390;
+  if (!REGIAO_SEL) paneRegioes.style.opacity = 0.9;
+
   fetch("{{ url_for('static', filename='ceara_municipios.geojson') }}")
     .then(r => r.json())
     .then(geojson => {
       const camada = L.geoJSON(geojson, {
+        pane: 'regioes',
         style: feature => {
           const regiao = regiaoPorCodIbge[feature.properties.id];
           if (REGIAO_SEL && regiao !== REGIAO_SEL) {
@@ -208,10 +215,9 @@
           if (REGIAO_SEL) {
             return { fillColor: COR_MUN[feature.properties.id] || '#B9BFB5', fillOpacity: 0.9, color: '#fff', weight: 1.6 };
           }
-          return {
-            fillColor: regiao ? corPorRegiao[regiao] : COR_SEM_REGIAO,
-            fillOpacity: 0.9, color: '#fff', weight: REGIAO_SEL ? 1.6 : 1.4,
-          };
+          // contorno da mesma cor do preenchimento: aparece só a região
+          const cor = regiao ? corPorRegiao[regiao] : COR_SEM_REGIAO;
+          return { fillColor: cor, fillOpacity: 1, color: cor, opacity: 1, weight: 1.5 };
         },
         onEachFeature: (feature, layer) => {
           const regiao = regiaoPorCodIbge[feature.properties.id];
@@ -226,6 +232,32 @@
           }
         },
       }).addTo(mapaRegioes);
+
+      // visão geral: linha branca só na divisa entre regiões (e no contorno do estado).
+      // Trecho usado por dois municípios da mesma região é interno e não é desenhado.
+      if (!REGIAO_SEL) {
+        const trechos = new Map();
+        geojson.features.forEach(f => {
+          const reg = regiaoPorCodIbge[f.properties.id] || '';
+          const g = f.geometry;
+          const poligonos = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+          poligonos.forEach(pol => pol.forEach(anel => {
+            for (let i = 1; i < anel.length; i++) {
+              const a = anel[i - 1], b = anel[i];
+              const ka = a[0].toFixed(4) + ',' + a[1].toFixed(4);
+              const kb = b[0].toFixed(4) + ',' + b[1].toFixed(4);
+              if (ka === kb) continue;
+              const k = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+              let t = trechos.get(k);
+              if (!t) { t = { linha: [[a[1], a[0]], [b[1], b[0]]], regs: [] }; trechos.set(k, t); }
+              t.regs.push(reg);
+            }
+          }));
+        });
+        const divisas = [];
+        trechos.forEach(t => { if (t.regs.length === 1 || t.regs.some(r => r !== t.regs[0])) divisas.push(t.linha); });
+        L.polyline(divisas, { pane: 'regioes', color: '#fff', weight: 2.5, opacity: 1, interactive: false }).addTo(mapaRegioes);
+      }
 
       // nomes dos municípios no mapa: sempre visíveis na região selecionada;
       // sem região selecionada, aparecem ao aproximar o zoom
