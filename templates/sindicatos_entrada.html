@@ -2,60 +2,58 @@
 {% block title %}Gestão dos Sindicatos Rurais{% endblock %}
 {% block content %}
 <style>
-  body{min-height:100vh;background:#cfe0c4 url('{{ url_for("static", filename="img/entrada_sindicatos_fundo.jpg") }}') center top/cover no-repeat fixed}
-  .topbar{display:none}   /* esta tela tem o próprio cabeçalho */
-  main{max-width:none !important;min-height:100vh;padding:0 16px 32px !important;display:flex;flex-direction:column;align-items:center}
-  .ent-topo{align-self:stretch;margin:0 -16px;display:flex;align-items:center;gap:16px;padding:12px 28px;background:#0f4a28;border-bottom:4px solid #7ab82f;box-shadow:0 4px 16px rgba(0,0,0,.18)}
-  .ent-logo{background:#fff;border-radius:12px;padding:6px 10px;line-height:0}
-  .ent-logo img{height:68px;width:auto}
-  .ent-topo strong{color:#fff;font-size:1.45rem;font-weight:700;border-left:1px solid rgba(255,255,255,.35);padding-left:16px;line-height:1.25}
-  .ent-topo{order:-1}
-  .flash{margin:20px 0 0 !important;width:100%;max-width:480px}
-  .ent-card{background:#fff;border-radius:20px;box-shadow:0 18px 48px rgba(15,60,30,.28);width:100%;max-width:480px;margin:auto 0;padding:40px 42px}
-  .ent-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;padding:28px 0}
-  .ent-card h1{font-size:2.1rem;color:#14522d;margin-bottom:.35em}
-  .ent-card .sub{color:var(--ink-soft);font-size:1rem;margin:0 0 24px}
-  .ent-card label{margin-top:0;font-size:.95rem;font-weight:700;color:#14522d}
-  .ent-senha{position:relative;margin-top:6px}
-  .ent-senha input{margin:0;padding:16px 48px 16px 46px;font-size:1.05rem;border-radius:10px;background:#fff}
-  .ent-lock{position:absolute;left:14px;top:0;bottom:0;margin:auto 0;color:var(--ink-soft)}
-  .ent-olho{position:absolute;right:8px;top:0;bottom:0;margin:auto 0 !important;height:34px;background:none !important;border:0;padding:6px;cursor:pointer;color:var(--ink-soft);width:auto;line-height:0;box-shadow:none !important}
-  .ent-btn{width:100%;margin-top:18px;padding:15px;font-size:1.1rem;font-weight:700;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:10px;background:#14522d}
-  .ent-info{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);margin-top:24px;padding-top:18px;color:#14522d;font-size:.9rem}
-  .ent-info svg{flex:none}
-  .ent-slogan{position:fixed;left:32px;bottom:24px;max-width:290px;color:#fff;background:rgba(15,74,40,.9);border-radius:16px;padding:14px 22px;font:italic 600 1.5rem/1.3 'Segoe Script','Caveat',cursive;border-bottom:4px solid #e9a21b}
-  @media(max-width:1100px){.ent-slogan{display:none}}
-  @media(max-width:560px){.ent-topo{padding:10px 16px;gap:12px}.ent-topo strong{font-size:1.05rem;padding-left:12px}.ent-logo img{height:46px}.ent-card{padding:28px 22px}.ent-card h1{font-size:1.65rem}}
+  /* a tela é a própria arte; o campo, o olho e o botão ficam por cima dela */
+  body{margin:0;background:#06482a}
+  .topbar{display:none}
+  main{max-width:none !important;padding:0 !important;margin:0 !important}
+  .ent-tela{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);container-type:size;
+    /* a arte central aparece inteira e as laterais completam a tela, sem esticar */
+    width:min(169.06vw,300.00vh);height:min(75.14vw,133.33vh)}
+  .ent-arte{display:block;width:100%;height:100%}
+  .ent-form{position:absolute;inset:0}
+  .ent-form input,.ent-form button{position:absolute;margin:0;box-sizing:border-box}
+  .ent-form input{left:43.039%;top:50.074%;width:13.725%;height:4.191%;padding:0 0.355cqw;border:0;border-radius:4px;background:#f7f7f7;font-size:0.662cqw;color:#16311f}
+  .ent-form input:focus{outline:none}
+  .ent-olho{left:56.961%;top:50.294%;width:1.634%;height:3.823%;background:transparent !important;border:0;border-radius:8px;padding:0;cursor:pointer}
+  .ent-olho.aberto{background:rgba(23,96,46,.16) !important}
+  .ent-btn{left:40.980%;top:56.323%;width:17.974%;height:4.853%;background:transparent !important;border:0;border-radius:0.473cqw;padding:0;color:transparent;font-size:1px;cursor:pointer}
+  .ent-btn:hover{background:rgba(255,255,255,.10) !important}
+  .ent-olho:focus-visible,.ent-btn:focus-visible{outline:3px solid #8CC63F;outline-offset:2px}
+  .flash{position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:15.2%;margin:0 !important;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+  .ent-cel{display:none}
+  /* celular ou tela em pé: cartão simples sobre a foto */
+  @media (max-width:760px), (max-aspect-ratio:6/5){
+    body{background:#06482a url("{{ url_for('static', filename='img/entrada_sindicatos_fundo.jpg') }}") center/cover no-repeat fixed}
+    .ent-tela{position:static;transform:none;width:auto;height:auto;container-type:normal;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:70px 16px 24px}
+    .ent-arte{display:none}
+    .ent-form{position:static;background:#fff;border-radius:18px;padding:26px 22px;width:100%;max-width:440px;box-shadow:0 16px 40px rgba(0,0,0,.3);text-align:center}
+    .ent-cel{display:block}
+    .ent-form img.ent-cel{height:70px;margin:0 auto 14px}
+    .ent-form h1{color:#0f4a28;font-size:1.55rem}
+    .ent-form input,.ent-form button{position:static;width:100%;height:50px;margin-top:12px}
+    .ent-form input{font-size:1rem;padding:0 14px;border:1px solid #17602e;border-radius:10px;background:#fff}
+    .ent-form input:focus{outline:2px solid #8CC63F}
+    .ent-form .ent-olho{height:36px;color:#17602e;font-size:.9rem;margin-top:6px}
+    .ent-form .ent-btn{background:#0f4a28 !important;color:#fff;font-size:1.05rem;border-radius:10px}
+    .flash{top:14px}
+  }
+  .ent-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
-<header class="ent-topo">
-  <span class="ent-logo"><img src="{{ url_for('static', filename='img/logo_sindicatos.png') }}" alt="Sistema FAEC SENAR Ceará - Sindicato Rural"></span>
-  <strong>Sistema de Gestão dos Sindicatos</strong>
-</header>
-<div class="ent-wrap">
-  <div class="ent-card">
-    <h1>Gestão dos Sindicatos Rurais</h1>
-    <p class="sub">Acesse a gestão dos sindicatos. Digite a senha para entrar.</p>
-    <form method="post">
-      <label for="senha">Senha</label>
-      <div class="ent-senha">
-        <svg class="ent-lock" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
-        <input id="senha" type="password" name="senha" placeholder="Digite sua senha" required autofocus autocomplete="current-password">
-        <button type="button" class="ent-olho" id="olho" aria-label="Mostrar ou ocultar a senha">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div>
-      <button type="submit" class="ent-btn">Entrar
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </button>
-    </form>
-    <div class="ent-info">
-      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.01"/></svg>
-      <span>Em caso de dúvidas, entre em contato<br>com a área administrativa.</span>
-    </div>
-  </div>
+<div class="ent-tela">
+  <img class="ent-arte" src="{{ url_for('static', filename='img/entrada_sindicatos_larga.jpg') }}" alt="Sistema de Gestão dos Sindicatos. Gestão dos Sindicatos Rurais: digite a senha para entrar. Em caso de dúvidas, entre em contato com a área administrativa.">
+  <form method="post" class="ent-form">
+    <img class="ent-cel" src="{{ url_for('static', filename='img/logo_sindicatos.png') }}" alt="Sistema FAEC SENAR Ceará - Sindicato Rural">
+    <h1 class="ent-cel">Gestão dos Sindicatos Rurais</h1>
+    <label for="senha" class="ent-so-leitor">Senha</label>
+    <input id="senha" type="password" name="senha" placeholder="Digite sua senha" required autofocus autocomplete="current-password">
+    <button type="button" class="ent-olho" id="olho" aria-label="Mostrar ou ocultar a senha"><span class="ent-cel">Mostrar / ocultar senha</span></button>
+    <button type="submit" class="ent-btn">Entrar</button>
+  </form>
 </div>
-<div class="ent-slogan">Juntos por um campo mais forte!</div>
 <script>
-  document.getElementById('olho').onclick = function(){ var i = document.getElementById('senha'); i.type = i.type === 'password' ? 'text' : 'password'; };
+  document.getElementById('olho').onclick = function(){
+    var i = document.getElementById('senha'), ver = i.type === 'password';
+    i.type = ver ? 'text' : 'password'; this.classList.toggle('aberto', ver);
+  };
 </script>
 {% endblock %}
