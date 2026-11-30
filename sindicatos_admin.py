@@ -345,12 +345,15 @@ def dados_mapa_sindicatos(db, regiao_filtro=None):
             municipios_por_sindicato_id.setdefault(m.sindicato_id, []).append(m)
 
     sindicatos = []
+    total_por_regiao = {}  # sindicatos ativos em cada região (com ou sem coordenadas)
     for sindicato in listar_sindicatos(db):
-        if sindicato.latitude is None or sindicato.longitude is None:
-            continue
         municipios = municipios_por_sindicato_id.get(sindicato.id, [])
         referencia = melhor_referencia(municipios)
         regiao = referencia.regiao_faec if referencia else None
+        if sindicato.ativo:
+            total_por_regiao[regiao] = total_por_regiao.get(regiao, 0) + 1
+        if sindicato.latitude is None or sindicato.longitude is None:
+            continue
         if regiao_filtro and regiao != regiao_filtro:
             continue
         sindicatos.append({
@@ -365,7 +368,9 @@ def dados_mapa_sindicatos(db, regiao_filtro=None):
         })
 
     return {
-        "regioes": [{"nome": nome, "cor": cor_por_regiao[nome]} for nome in nomes_regioes],
+        "regioes": [{"nome": nome, "cor": cor_por_regiao[nome], "total": total_por_regiao.get(nome, 0)}
+                    for nome in nomes_regioes],
+        "sem_regiao": total_por_regiao.get(None, 0),
         "sindicatos": sindicatos,
         "regiao_por_cod_ibge": regiao_por_cod_ibge,
         "cor_por_regiao": cor_por_regiao,

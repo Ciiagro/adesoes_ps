@@ -15,9 +15,6 @@
   .leaflet-popup-content b { font-family: 'Fraunces', Georgia, serif; }
   .leaflet-popup-content a { white-space: nowrap; }
   .pin-sindicato { background: transparent !important; border: none !important; }
-  .legenda-regioes { display:flex; flex-wrap:wrap; gap:8px 16px; margin:14px 0 20px; }
-  .legenda-regioes .item { display:flex; align-items:center; gap:7px; font-size:.82rem; color:var(--ink-soft); }
-  .legenda-regioes .bolinha { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
   /* visual leve (cartão creme + folhas) */
   /* ocupa toda a largura da tela, como a lista de sindicatos, e os mapas crescem junto */
   .conteudo{max-width:none !important}
@@ -39,8 +36,17 @@
   .mp-filtro select{padding:8px 14px;border:1px solid #E1E6D6;border-radius:999px;background:#fff;min-width:200px;font-weight:500;color:#2d3a30}
   .mp-filtro .btn-f{display:inline-flex;align-items:center;gap:7px;background:#2F6B3C;color:#fff;border:0;border-radius:999px;padding:9px 20px;font-weight:700;cursor:pointer}
   .mp-filtro .btn-f:hover{background:#245530}
-  .legenda-regioes{background:#fff;border:1px solid #E7EBDD;border-radius:999px;padding:11px 22px;margin:0 0 14px;box-shadow:0 1px 8px rgba(44,81,55,.06)}
-  .legenda-regioes .item{font-size:.8rem;font-weight:500;color:#2d3a30}
+  .mp-corpo{display:flex;gap:14px;align-items:flex-start}
+  .mp-corpo>.mapas-lado-a-lado{flex:1;min-width:0}
+  .mp-lateral{flex:none;width:290px;background:#fff;border:1px solid #DDE6D8;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(44,81,55,.10)}
+  .mp-lateral .topo{background:#1F4D2F;color:#fff;font-weight:700;font-size:.95rem;padding:11px 18px}
+  .mp-lateral .item{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #EEF1E6;font-size:.84rem;font-weight:500;color:#2d3a30;text-decoration:none}
+  .mp-lateral a.item:hover{background:#F3F9F3}
+  .mp-lateral .item.sel{background:#E3F2E5;font-weight:800}
+  .mp-lateral .bolinha{width:13px;height:13px;border-radius:50%;flex:none}
+  .mp-lateral .nm{flex:1;min-width:0}
+  .mp-lateral .qt{min-width:32px;text-align:center;background:#EAF3E6;color:#1F4D2F;border-radius:999px;padding:2px 9px;font-weight:700}
+  @media (max-width:1100px){.mp-corpo{flex-direction:column;align-items:stretch}.mp-lateral{width:auto}}
   .rot-mun{pointer-events:none}
   .rot-mun span b{font-weight:800}
   .rot-mun span em{font-style:normal;font-weight:600;font-size:9.5px;color:#2b4a30;margin-top:1px}
@@ -81,14 +87,18 @@
   {% if regiao_filtro %}<a class="btn secundario" href="{{ url_for('admin_sindicatos_mapa') }}">Ver todas</a>{% endif %}
 </form>
 
+<div class="mp-corpo">
 {% if dados_mapa.regioes %}
-<div class="legenda-regioes">
+<aside class="mp-lateral">
+  <div class="topo">Sindicatos por região</div>
   {% for r in dados_mapa.regioes %}
-  <a class="item" href="{{ url_for('admin_sindicatos_mapa', regiao=r.nome) }}" title="Ver os municípios desta região" style="text-decoration:none;cursor:pointer;{% if regiao_filtro == r.nome %}font-weight:800;{% endif %}"><span class="bolinha" style="background:{{ r.cor }};"></span>{{ r.nome }}</a>
+  <a class="item{% if regiao_filtro == r.nome %} sel{% endif %}" href="{{ url_for('admin_sindicatos_mapa', regiao=r.nome) }}" title="Ver os municípios desta região"><span class="bolinha" style="background:{{ r.cor }};"></span><span class="nm">{{ r.nome }}</span><span class="qt">{{ r.total }}</span></a>
   {% endfor %}
-</div>
+  {% if dados_mapa.sem_regiao %}
+  <div class="item"><span class="bolinha" style="background:#C9CFC4;"></span><span class="nm">Sem região definida</span><span class="qt">{{ dados_mapa.sem_regiao }}</span></div>
+  {% endif %}
+</aside>
 {% endif %}
-
 <div class="mapas-lado-a-lado">
   <div class="mapa-bloco">
     <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 14.2 8 2.2 2.2 0 0 1 12 10.2z"/></svg>Sindicatos (sede cadastrada)</h2>
@@ -98,6 +108,7 @@
     <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3zm0 2.2 4.5 1.9v11.7L9 15.9V5.2zM5 6.8l2-.8v11.7l-2 .8V6.8zm14 10.4-2 .8V6.3l2-.8v11.7z"/></svg>Municípios por região FAEC</h2>
     <div id="mapa-regioes"></div>
   </div>
+</div>
 </div>
 
 {% if regiao_filtro %}
