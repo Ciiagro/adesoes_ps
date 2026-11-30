@@ -102,6 +102,8 @@ def validar_formulario(form):
             if tamanho > maximo:
                 raise ValueError(f"{rotulo}: o limite é de {maximo} caracteres (foram digitados {tamanho}).")
 
+    _texto_para_aniversario(form.get("presidente_nascimento"))
+
     for campo, rotulo, limite in (("latitude", "Latitude", 90), ("longitude", "Longitude", 180)):
         numero = _texto_para_float(form.get(campo))
         # "not (...)" também recusa valores como "nan"
@@ -888,6 +890,31 @@ def _texto_para_data(valor):
         return None
 
 
+def _texto_para_aniversario(valor):
+    """Aniversário digitado como dia/mês (o ano de nascimento não é pedido).
+    Como a coluna do banco é uma data, grava com o ano fixo 2000, que aceita
+    29/02; esse ano nunca é mostrado."""
+    valor = _limpar(valor)
+    if not valor:
+        return None
+    partes = re.fullmatch(r"([0-9]{1,2})/([0-9]{1,2})", valor)
+    try:
+        if not partes:
+            raise ValueError
+        return date(2000, int(partes.group(2)), int(partes.group(1)))
+    except ValueError:
+        raise ValueError("Aniversário do presidente inválido: digite o dia e o mês, por exemplo 30/11.")
+
+
+def _gravar_aniversario(sindicato, valor):
+    novo = _texto_para_aniversario(valor)
+    atual = sindicato.presidente_nascimento
+    # mesmo dia e mês: não mexe no que já está gravado
+    if novo and atual and (novo.day, novo.month) == (atual.day, atual.month):
+        return
+    sindicato.presidente_nascimento = novo
+
+
 def atualizar_endereco_geo_foto_sindicato(db, sindicato, endereco, latitude, longitude, arquivo_foto,
                                            gestao_inicio=None, gestao_fim=None, regiao_faec=None,
                                            remover_foto=False, presidente_nascimento=None):
@@ -910,10 +937,7 @@ def atualizar_endereco_geo_foto_sindicato(db, sindicato, endereco, latitude, lon
     sindicato.gestao_fim = _texto_para_data(gestao_fim)
     # None = o formulário não mandou o campo (mantém); "" = apagar a data
     if presidente_nascimento is not None:
-        nascimento = _texto_para_data(presidente_nascimento)
-        if nascimento and nascimento > date.today():
-            raise ValueError("A data de nascimento do presidente não pode ser no futuro.")
-        sindicato.presidente_nascimento = nascimento
+        _gravar_aniversario(sindicato, presidente_nascimento)
 
     if arquivo_foto and arquivo_foto.filename:
         tipo = (arquivo_foto.mimetype or "").lower()
@@ -1016,9 +1040,7 @@ def criar_sindicato_com_municipios(db, nome, form, cod_ibges_selecionados, alter
     """Cadastra o sindicato E já atribui os municípios escolhidos a ele,
     aplicando os mesmos dados de contato do formulário a cada um. Levanta
     ValueError se já existir um sindicato com esse nome."""
-    nascimento = _texto_para_data(form.get("presidente_nascimento"))
-    if nascimento and nascimento > date.today():
-        raise ValueError("A data de nascimento do presidente não pode ser no futuro.")
+    nascimento = _texto_para_aniversario(form.get("presidente_nascimento"))
     sindicato = criar_sindicato(db, nome, regiao_faec=form.get("regiao_faec"))
     sindicato.presidente_nascimento = nascimento
 

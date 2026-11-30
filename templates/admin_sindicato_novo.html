@@ -17,8 +17,8 @@
       <input type="text" name="presidente_nome" maxlength="150" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label style="grid-column:1/-1;">
-      <span class="rot" style="display:block;margin-bottom:5px;">Data de nascimento do presidente</span>
-      <input type="date" name="presidente_nascimento" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+      <span class="rot" style="display:block;margin-bottom:5px;">Aniversário do presidente (dia/mês)</span>
+      <input type="text" name="presidente_nascimento" inputmode="numeric" maxlength="5" placeholder="dia/mês (ex.: 30/11)" autocomplete="off" oninput="if(/^[0-9]{3,4}$/.test(this.value))this.value=this.value.slice(0,2)+'/'+this.value.slice(2)" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label style="grid-column:1/-1;">
       <span class="rot" style="display:block;margin-bottom:5px;">Secretário(a) do Sindicato</span>

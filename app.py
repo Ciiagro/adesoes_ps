@@ -2054,7 +2054,7 @@ def admin_sindicatos_aniversarios():
         # quem nasceu em 29/02 aparece no dia 28 nos anos sem 29
         dia = min(nascimento.day, calendar.monthrange(ano, mes)[1])
         por_dia.setdefault(dia, []).append(
-            dict(it, nascimento=nascimento, dia=dia, idade=ano - nascimento.year)
+            dict(it, nascimento=nascimento, dia=dia)
         )
     for lista in por_dia.values():
         lista.sort(key=lambda x: x["presidente"] or x["s"].nome)
@@ -2186,7 +2186,7 @@ def admin_sindicato_grupo_editar(sindicato_id):
         if total:
             flash(f"Dados atualizados em {total} de {qtd} município(s) vinculado(s) a {sindicato.nome}.")
         elif sindicato.presidente_nascimento != nascimento_antes:
-            flash("Data de nascimento do presidente atualizada.")
+            flash("Aniversário do presidente atualizado.")
         elif renomeado:
             flash("Nome do sindicato atualizado.")
         else:
@@ -2404,7 +2404,6 @@ def _aniversariantes_do_dia():
                 "presidente": ref.presidente_nome if ref else None,
                 "telefone": ref.telefone1 if ref else None,
                 "sindicato": sd.nome,
-                "idade": hoje.year - nascimento.year,
             })
     except Exception:
         # o aviso nunca pode derrubar as telas do sistema

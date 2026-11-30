@@ -356,7 +356,7 @@
       {% for p in niver %}
       <div style="padding:12px 0;border-bottom:1px solid #E3EDE4">
         <div style="font-weight:800;font-size:1.08rem;color:#14301E">{{ p.presidente or 'Presidente sem nome' }}</div>
-        <div style="color:#4F6354">Sindicato Rural: {{ p.sindicato }} · {{ p.idade }} anos</div>
+        <div style="color:#4F6354">Sindicato Rural: {{ p.sindicato }}</div>
         {% if p.telefone %}<div style="color:#4F6354">📞 {{ p.telefone }}</div>{% endif %}
       </div>
       {% endfor %}

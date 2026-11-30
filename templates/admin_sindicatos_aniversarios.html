@@ -73,7 +73,7 @@
     </select>
   </label>
   <a class="an-btn" href="{{ url_for('admin_sindicatos_aniversarios', ano=proximo[0], mes=proximo[1]) }}">Próximo →</a>
-  {% if sem_data %}<span class="an-sem-data"><span class="bola">{{ ico('users') }}</span>{{ sem_data }} de {{ total_ativos }} sindicatos ativos sem data de nascimento cadastrada</span>{% endif %}
+  {% if sem_data %}<span class="an-sem-data"><span class="bola">{{ ico('users') }}</span>{{ sem_data }} de {{ total_ativos }} sindicatos ativos sem aniversário cadastrado</span>{% endif %}
   <a class="an-btn an-direita" href="{{ url_for('admin_sindicatos_aniversarios') }}">{{ ico('cal') }} Mês atual</a>
 </div>
 
@@ -103,7 +103,6 @@
     <div class="an-item">{{ ico('cal') }}<div><small>Dia</small><b>{{ '%02d/%02d' % (p.nascimento.day, p.nascimento.month) }}</b></div></div>
     <div class="an-item">{{ ico('user') }}<div><small>Presidente</small><b>{{ p.presidente or '—' }}</b></div></div>
     <div class="an-item">{{ ico('mao') }}<div><small>Sindicato</small><b>{{ p.s.nome }}</b></div></div>
-    <div class="an-item">{{ ico('hora') }}<div><small>Idade que completa</small><b>{{ p.idade }} anos</b></div></div>
     <div class="an-item">{{ ico('fone') }}<div><small>Telefone</small><b>{{ p.telefone or '—' }}</b></div></div>
     <div class="an-item">{{ ico('mail') }}<div><small>E-mail</small><b>{{ p.email or '—' }}</b></div></div>
   </div>
