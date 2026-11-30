@@ -18,7 +18,7 @@
   /* visual leve (cartão creme + folhas) */
   /* ocupa toda a largura da tela, como a lista de sindicatos, e os mapas crescem junto */
   .conteudo{max-width:none !important}
-  #mapa-sindicatos, #mapa-regioes{height:clamp(560px, calc(100vh - 330px), 900px)}
+  #mapa-sindicatos, #mapa-regioes{height:clamp(520px, calc(100vh - 390px), 860px)}
   .mapas-lado-a-lado{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   @media (max-width: 980px){.mapas-lado-a-lado{grid-template-columns:minmax(0,1fr)}}
   .mp-head{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;min-height:128px;padding:18px 28px 18px 34px;margin-bottom:14px;border-radius:22px;border:1px solid #E7EBDD;background:linear-gradient(100deg,#F7F9EF 0%,#FBF8EA 55%,#F5F1DC 100%);box-shadow:0 2px 12px rgba(44,81,55,.08)}
@@ -69,6 +69,23 @@
   .mapa-bloco #mapa-sindicatos,.mapa-bloco #mapa-regioes{border-radius:0 !important;border:0 !important;box-shadow:none !important}
   @media (max-width:1000px){.mp-fotobox{display:none}}
   @media (max-width:760px){.mp-ico{padding-left:36px}}
+  /* visual novo: paisagem ao fundo, cartões arredondados e mapa claro */
+  html body{background:linear-gradient(180deg,rgba(240,248,240,.94),rgba(240,248,240,.72)) fixed,url("{{ url_for('static', filename='img/entrada_sindicatos_fundo.jpg') }}") center bottom/cover no-repeat fixed !important}
+  .conteudo{background:transparent !important}
+  .mp-corpo{gap:18px}
+  .mapas-lado-a-lado{gap:18px !important}
+  .mapa-bloco,.mp-lateral{border:2px solid #fff !important;border-radius:20px !important;box-shadow:0 6px 22px rgba(15,60,30,.18) !important}
+  .mapas-lado-a-lado .mapa-bloco h2,.mp-corpo .mp-lateral .topo{display:flex;align-items:center;gap:12px;min-height:54px;box-sizing:border-box;padding:10px 12px 10px 20px;background:linear-gradient(100deg,#05502A,#0B6B36) !important;color:#fff;font-family:'Inter',system-ui,sans-serif !important;font-size:1.02rem !important;font-weight:800 !important}
+  .mapas-lado-a-lado .mapa-bloco h2 .mp-bt{margin-left:auto;width:42px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:#fff;color:#0B5A2C;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .mapa-bloco h2 .mp-bt:hover{background:#DFF2E2}
+  .mapa-bloco h2 .mp-bt.off{background:#BFD9C5}
+  .mapa-bloco .leaflet-container{background:#BFE3F5}
+  .mapa-bloco .leaflet-tile-pane{filter:saturate(.7) brightness(1.07) contrast(.9) !important}
+  .mapa-bloco .leaflet-control-zoom{border:0 !important;border-radius:14px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.2);margin:14px 0 0 14px}
+  .mapa-bloco .leaflet-control-zoom a{width:42px;height:42px;line-height:42px;font-size:22px;color:#14211a}
+  .pin-sindicato svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+  .mp-lateral.oculta{display:none}
+  .mp-onda-pe{display:block;width:100%;height:56px;margin-top:18px}
 </style>
 {% endblock %}
 
@@ -90,11 +107,11 @@
 <div class="mp-corpo">
 <div class="mapas-lado-a-lado">
   <div class="mapa-bloco">
-    <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 14.2 8 2.2 2.2 0 0 1 12 10.2z"/></svg>Sindicatos (sede cadastrada)</h2>
+    <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 14.2 8 2.2 2.2 0 0 1 12 10.2z"/></svg>Sindicatos (sede cadastrada)<button type="button" class="mp-bt" id="bt-fundo" title="Mostrar ou esconder o mapa de fundo" aria-label="Mostrar ou esconder o mapa de fundo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5"/></svg></button></h2>
     <div id="mapa-sindicatos"></div>
   </div>
   <div class="mapa-bloco">
-    <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3zm0 2.2 4.5 1.9v11.7L9 15.9V5.2zM5 6.8l2-.8v11.7l-2 .8V6.8zm14 10.4-2 .8V6.3l2-.8v11.7z"/></svg>Municípios por região FAEC</h2>
+    <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3zm0 2.2 4.5 1.9v11.7L9 15.9V5.2zM5 6.8l2-.8v11.7l-2 .8V6.8zm14 10.4-2 .8V6.3l2-.8v11.7z"/></svg>Municípios por região FAEC{% if dados_mapa.regioes %}<button type="button" class="mp-bt" id="bt-legenda" title="Mostrar ou esconder a legenda" aria-label="Mostrar ou esconder a legenda"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4 10h3v10H4zM10.500 4h3v16h-3zM17 13h3v7h-3z"/></svg></button>{% endif %}</h2>
     <div id="mapa-regioes"></div>
   </div>
 </div>
@@ -142,6 +159,7 @@
   "Editar sindicato" → "Endereço, localização e foto do presidente" pra ele aparecer no mapa da esquerda.
 </p>
 {% endif %}
+<svg class="mp-onda-pe" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18C220 62 460 60 700 42S1050 8 1200 22V60H0z" fill="#8CC63F" opacity=".9"/><path d="M0 34C260 70 520 62 780 48S1080 30 1200 40V60H0z" fill="#17602E"/></svg>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -164,7 +182,7 @@
 
   // ---------- Mapa 1: sindicatos (ponto na sede) ----------
   const mapaSindicatos = L.map('mapa-sindicatos').setView(CENTRO_CEARA, 7);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  const fundoSindicatos = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom: 19
   }).addTo(mapaSindicatos);
@@ -175,14 +193,14 @@
       const municipiosTxt = s.municipios.length ? s.municipios.join(', ') : 'nenhum município vinculado';
       const iconePin = L.divIcon({
         className: 'pin-sindicato',
-        html: `<svg width="26" height="34" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg">
+        html: `<svg width="30" height="39" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg">
                  <path d="M13 0C5.8 0 0 5.8 0 13c0 9.2 13 21 13 21s13-11.8 13-21C26 5.8 20.2 0 13 0z"
                        fill="${s.cor}" stroke="#fff" stroke-width="2"/>
                  <circle cx="13" cy="13" r="5" fill="#fff"/>
                </svg>`,
-        iconSize: [26, 34],
-        iconAnchor: [13, 34],
-        popupAnchor: [0, -30],
+        iconSize: [30, 39],
+        iconAnchor: [15, 39],
+        popupAnchor: [0, -35],
       });
       const marcador = L.marker([s.lat, s.lng], { icon: iconePin }).bindPopup(
         `<b>${s.nome}</b>${s.ativo ? '' : ' (inativo)'}<br>` +
@@ -301,5 +319,18 @@
         mapaRegioes.fitBounds(camada.getBounds(), { padding: [10, 10] });
       }
     });
+
+  // botões no topo dos mapas
+  const btFundo = document.getElementById('bt-fundo');
+  btFundo.addEventListener('click', () => {
+    const ligado = mapaSindicatos.hasLayer(fundoSindicatos);
+    if (ligado) mapaSindicatos.removeLayer(fundoSindicatos); else fundoSindicatos.addTo(mapaSindicatos);
+    btFundo.classList.toggle('off', ligado);
+  });
+  const btLegenda = document.getElementById('bt-legenda');
+  if (btLegenda) btLegenda.addEventListener('click', () => {
+    btLegenda.classList.toggle('off', document.querySelector('.mp-lateral').classList.toggle('oculta'));
+    mapaSindicatos.invalidateSize(); mapaRegioes.invalidateSize();
+  });
 </script>
 {% endblock %}
