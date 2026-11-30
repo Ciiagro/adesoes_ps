@@ -1467,12 +1467,13 @@ def admin_sindicatos_mapa():
         )
     cor_sind, mun_cor, mun_nome_sind = {}, {}, {}
     if regiao_filtro:
-        import colorsys
         ids = sorted({m.sindicato.id for m in municipios_regiao if m.sindicato},
                      key=lambda i: next(m.sindicato.nome for m in municipios_regiao if m.sindicato and m.sindicato.id == i))
+        # cores bem diferentes entre si (repete só se a região tiver mais de 12 sindicatos)
+        paleta = ["#2E86DE", "#F08A24", "#27AE60", "#8E5BD0", "#E04F5F", "#14A3A3",
+                  "#E3B505", "#D6458F", "#6C7A89", "#86B832", "#4F5FC4", "#A1715B"]
         for k, sid in enumerate(ids):
-            r, g, b = colorsys.hls_to_rgb(((k * 137.508) % 360) / 360, 0.42, 0.72)
-            cor_sind[sid] = "#%02x%02x%02x" % (int(r * 255), int(g * 255), int(b * 255))
+            cor_sind[sid] = paleta[k % len(paleta)]
         for m in municipios_regiao:
             if m.sindicato:
                 mun_cor[str(m.cod_ibge)] = cor_sind[m.sindicato.id]
