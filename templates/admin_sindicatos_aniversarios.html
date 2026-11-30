@@ -64,15 +64,15 @@
 {{ cab_hero('Aniversários dos Presidentes', 'Calendário de aniversários dos presidentes dos sindicatos rurais.', 'cab-cad') }}
 
 <div class="an-nav">
-  <a class="an-btn" href="{{ url_for('admin_sindicatos_aniversarios', ano=anterior[0], mes=anterior[1]) }}">← Anterior</a>
+  <a class="an-btn" href="{{ url_for('admin_sindicatos_aniversarios', mes=anterior) }}">← Anterior</a>
   <label class="an-mes">{{ ico('cal') }}
     <select aria-label="Escolher o mês" onchange="location.href=this.value">
-      {% for a in [ano - 1, ano, ano + 1] %}{% for nome_mes in meses %}
-      <option value="{{ url_for('admin_sindicatos_aniversarios', ano=a, mes=loop.index) }}" {% if a == ano and loop.index == mes %}selected{% endif %}>{{ nome_mes }} de {{ a }}</option>
-      {% endfor %}{% endfor %}
+      {% for nome_mes in meses %}
+      <option value="{{ url_for('admin_sindicatos_aniversarios', mes=loop.index) }}" {% if loop.index == mes %}selected{% endif %}>{{ nome_mes }}</option>
+      {% endfor %}
     </select>
   </label>
-  <a class="an-btn" href="{{ url_for('admin_sindicatos_aniversarios', ano=proximo[0], mes=proximo[1]) }}">Próximo →</a>
+  <a class="an-btn" href="{{ url_for('admin_sindicatos_aniversarios', mes=proximo) }}">Próximo →</a>
   {% if sem_data %}<span class="an-sem-data"><span class="bola">{{ ico('users') }}</span>{{ sem_data }} de {{ total_ativos }} sindicatos ativos sem aniversário cadastrado</span>{% endif %}
   <a class="an-btn an-direita" href="{{ url_for('admin_sindicatos_aniversarios') }}">{{ ico('cal') }} Mês atual</a>
 </div>
@@ -85,7 +85,7 @@
     <div class="an-lado"></div>
     {% for dia in semana %}
       {% if not dia %}<div class="an-dia vazio"></div>{% else %}
-      <div class="an-dia {{ 'festa' if dia in por_dia }} {{ 'hoje' if dia == hoje.day and mes == hoje.month and ano == hoje.year }}">
+      <div class="an-dia {{ 'festa' if dia in por_dia }} {{ 'hoje' if dia == hoje.day and mes == hoje.month }}">
         <span class="num">{{ dia }}</span>
         {% for p in por_dia.get(dia, []) %}
           {% if pode_editar_sindicatos %}<a class="an-nome" href="{{ url_for('admin_sindicato_grupo_editar', sindicato_id=p.s.id) }}">{% else %}<span class="an-nome">{% endif %}{{ ico('cal') }}<span>{{ p.presidente or 'Presidente sem nome' }}<small>{{ p.s.nome }}</small></span>{% if pode_editar_sindicatos %}</a>{% else %}</span>{% endif %}

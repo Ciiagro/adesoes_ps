@@ -890,6 +890,22 @@ def _texto_para_data(valor):
         return None
 
 
+_MESES_ANIVERSARIO = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho",
+                      "agosto", "setembro", "outubro", "novembro", "dezembro"]
+
+
+def _numero_do_mes(texto):
+    """"01", "jan" ou "janeiro" -> 1. Devolve 0 se não for um mês."""
+    if texto.isdigit():
+        return int(texto)
+    texto = texto.replace("ç", "c")
+    if len(texto) >= 3:
+        for numero, nome in enumerate(_MESES_ANIVERSARIO, 1):
+            if nome.startswith(texto):
+                return numero
+    return 0
+
+
 def _texto_para_aniversario(valor):
     """Aniversário digitado como dia/mês (o ano de nascimento não é pedido).
     Como a coluna do banco é uma data, grava com o ano fixo 2000, que aceita
@@ -897,13 +913,14 @@ def _texto_para_aniversario(valor):
     valor = _limpar(valor)
     if not valor:
         return None
-    partes = re.fullmatch(r"([0-9]{1,2})/([0-9]{1,2})", valor)
+    partes = re.fullmatch(r"([0-9]{1,2})(?:/([0-9]{1,2})|/?([a-zç]{3,9}))", valor.lower())
     try:
         if not partes:
             raise ValueError
-        return date(2000, int(partes.group(2)), int(partes.group(1)))
+        mes = _numero_do_mes(partes.group(2) or partes.group(3))
+        return date(2000, mes, int(partes.group(1)))
     except ValueError:
-        raise ValueError("Aniversário do presidente inválido: digite o dia e o mês, por exemplo 30/11.")
+        raise ValueError("Aniversário do presidente inválido: digite o dia e o mês, por exemplo 30/nov.")
 
 
 def _gravar_aniversario(sindicato, valor):

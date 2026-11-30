@@ -2041,10 +2041,11 @@ def admin_sindicatos_aniversarios():
 
     db = SessionLocal()
     itens, hoje = _itens_gestao(db)
-    ano = request.args.get("ano", type=int) or hoje.year
+    # aniversário é só dia e mês; os dias da semana são sempre os do ano atual
+    ano = hoje.year
     mes = request.args.get("mes", type=int) or hoje.month
-    if not (1 <= mes <= 12 and 1900 <= ano <= 2200):
-        ano, mes = hoje.year, hoje.month
+    if not 1 <= mes <= 12:
+        mes = hoje.month
 
     por_dia = {}
     for it in itens:
@@ -2068,8 +2069,8 @@ def admin_sindicatos_aniversarios():
         semanas=calendar.Calendar(firstweekday=6).monthdayscalendar(ano, mes),
         por_dia=por_dia,
         aniversariantes=[p for d in sorted(por_dia) for p in por_dia[d]],
-        anterior=(ano - 1, 12) if mes == 1 else (ano, mes - 1),
-        proximo=(ano + 1, 1) if mes == 12 else (ano, mes + 1),
+        anterior=12 if mes == 1 else mes - 1,
+        proximo=1 if mes == 12 else mes + 1,
         sem_data=sum(1 for it in itens if not it["s"].presidente_nascimento),
         total_ativos=len(itens),
         apenas_sindicatos=True, pode_editar_sindicatos=gestao_sindicato_logado(),

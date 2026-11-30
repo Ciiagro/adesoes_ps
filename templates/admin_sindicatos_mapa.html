@@ -47,6 +47,9 @@
   .mp-lateral .nm{flex:1;min-width:0}
   .mp-lateral .qt{min-width:32px;text-align:center;background:#EAF3E6;color:#1F4D2F;border-radius:999px;padding:2px 9px;font-weight:700}
   @media (max-width:1100px){.mp-corpo{flex-direction:column;align-items:stretch}.mp-lateral{width:auto}}
+  .mp-todos{border:0;border-radius:999px;background:#1F4D2F;color:#fff;font:700 .8rem Inter,system-ui,sans-serif;padding:8px 14px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+  .mr-topo .mr-todos{margin-left:auto;border:0;border-radius:999px;background:#fff;color:#14532D;font:700 .8rem Inter,system-ui,sans-serif;padding:5px 12px;cursor:pointer}
+  .mr-topo .mr-todos:not([style*="none"])+.qt{margin-left:0}
   .pp-tit{margin-top:8px;font-weight:700;color:#1F4D2F}
   .pp-mun{margin:4px 0 0;padding:0 0 0 18px;max-height:150px;overflow:auto;line-height:1.5}
   .rot-mun{pointer-events:none}
@@ -147,17 +150,18 @@
 <div class="mr-painel">
   <div class="mr-topo">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 4.500 6 11 6 11s6-6.500 6-11a6 6 0 0 0-6-6zm0 8.200A2.200 2.200 0 1 1 14.200 8 2.200 2.200 0 0 1 12 10.200z"/></svg>
-    Municípios da {{ regiao_filtro }}
+    <span class="mr-tit">Municípios da {{ regiao_filtro }}</span>
+    <button type="button" class="mr-todos" style="display:none">✕ Mostrar todos</button>
     <span class="qt">{{ municipios_regiao|length }} município(s)</span>
   </div>
   <div class="mr-leg">
     {% for sid, cor in cor_sind.items() %}{% set nm = (municipios_regiao|selectattr('sindicato')|selectattr('sindicato.id','equalto',sid)|first).sindicato.nome %}
-    <span><i style="background:{{ cor }}"></i>{{ nm }}</span>{% endfor %}
+    <span data-sind="{{ sid }}"><i style="background:{{ cor }}"></i>{{ nm }}</span>{% endfor %}
     <span><i style="background:#B9BFB5"></i>Sem sindicato</span>
   </div>
   <div class="mr-lista">
     {% for m in municipios_regiao %}
-    <div class="mr-item {{ '' if m.sindicato else 'sem' }}" style="--cor:{{ mun_cor.get(m.cod_ibge|string, '#E08A00') }}">
+    <div class="mr-item {{ '' if m.sindicato else 'sem' }}" data-sind="{{ m.sindicato.id if m.sindicato else '' }}" style="--cor:{{ mun_cor.get(m.cod_ibge|string, '#E08A00') }}">
       <b>{{ m.nome }}</b>
       <span>{{ m.sindicato.nome if m.sindicato else 'Sem sindicato' }}</span>
     </div>
@@ -202,18 +206,47 @@
     maxZoom: 19
   }).addTo(mapaSindicatos);
 
-  // ao abrir o pin, os municípios do sindicato ficam contornados no mapa da direita
-  let geoMunicipios = null, destaque = null, sindicatoAberto = null;
-  function destacaMunicipios(s) {
+  // ao clicar num pin, aparecem só os municípios daquele sindicato (mapa e lista)
+  let geoMunicipios = null, destaque = null, sindicatoSel = null;
+  let redesenhaRotulos = () => {}, botaoTodos = null;
+  const pinsRegiao = new Map();   // {id do sindicato: pin no mapa da direita}
+  function selecionaSindicato(s) {
+    sindicatoSel = s;
     if (destaque) { destaque.remove(); destaque = null; }
-    sindicatoAberto = s;
-    if (!s || !geoMunicipios) return;
-    const codigos = new Set(s.cod_municipios || []);
-    destaque = L.geoJSON(geoMunicipios, {
-      filter: f => codigos.has(String(f.properties.id)),
-      interactive: false,
-      style: { color: '#0B2414', weight: 3.5, opacity: 1, fillColor: s.cor, fillOpacity: 0.55 }
-    }).addTo(mapaRegioes);
+    // o resto do mapa fica bem apagado
+    mapaRegioes.getPane('regioes').style.opacity = s ? 0.15 : (REGIAO_SEL ? 1 : 0.9);
+    if (s && geoMunicipios) {
+      const codigos = new Set(s.cod_municipios || []);
+      destaque = L.geoJSON(geoMunicipios, {
+        filter: f => codigos.has(String(f.properties.id)),
+        interactive: false,
+        style: { color: '#0B2414', weight: 2.5, opacity: 1, fillColor: s.cor, fillOpacity: 0.8 }
+      }).addTo(mapaRegioes);
+    }
+    pinsRegiao.forEach((pin, id) => pin.setOpacity(!s || id === s.id ? 1 : 0.35));
+    if (botaoTodos) botaoTodos.style.display = s ? '' : 'none';
+    filtraLista(s);
+    redesenhaRotulos();
+  }
+  function filtraLista(s) {
+    const painel = document.querySelector('.mr-painel');
+    if (!painel) return;
+    let visiveis = 0;
+    painel.querySelectorAll('.mr-item').forEach(item => {
+      const mostra = !s || item.dataset.sind === String(s.id);
+      item.style.display = mostra ? '' : 'none';
+      if (mostra) visiveis++;
+    });
+    painel.querySelectorAll('.mr-leg span').forEach(item => {
+      item.style.display = !s || item.dataset.sind === String(s.id) ? '' : 'none';
+    });
+    painel.querySelector('.mr-tit').textContent = s ? 'Municípios do sindicato ' + s.nome : 'Municípios da ' + REGIAO_SEL;
+    painel.querySelector('.qt').textContent = visiveis + ' município(s)';
+    painel.querySelector('.mr-todos').style.display = s ? '' : 'none';
+  }
+  function mostraTodos() {
+    mapaSindicatos.closePopup(); mapaRegioes.closePopup();
+    selecionaSindicato(null);
   }
   const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
@@ -242,8 +275,7 @@
       `<a href="${URL_FICHA_TEMPLATE.replace('999999', s.id)}" target="_blank">📄 Ficha em PDF</a>` +
       `</div>`,
       { maxWidth: 300, minWidth: 220, autoPanPaddingTopLeft: [72, 12], autoPanPaddingBottomRight: [12, 12] }
-    ).on('popupopen', () => destacaMunicipios(s))
-     .on('popupclose', () => { if (sindicatoAberto === s) destacaMunicipios(null); });
+    ).on('popupopen', () => selecionaSindicato(s));
   }
 
   if (sindicatos.length > 0) {
@@ -263,7 +295,23 @@
   // camada própria dos municípios: na visão geral a transparência vale pra camada
   // inteira, assim municípios da mesma região se juntam sem linha entre eles
   // na região escolhida, o pin também aparece neste mapa, onde fica cada sindicato
-  if (REGIAO_SEL) sindicatos.forEach(s => criaPin(s).addTo(mapaRegioes));
+  if (REGIAO_SEL) sindicatos.forEach(s => pinsRegiao.set(s.id, criaPin(s).addTo(mapaRegioes)));
+
+  // botão para voltar a ver todos, e clique fora do pin faz o mesmo
+  const controleTodos = L.control({ position: 'bottomleft' });
+  controleTodos.onAdd = () => {
+    botaoTodos = L.DomUtil.create('button', 'mp-todos');
+    botaoTodos.type = 'button';
+    botaoTodos.textContent = '✕ Mostrar todos';
+    botaoTodos.style.display = 'none';
+    L.DomEvent.disableClickPropagation(botaoTodos);
+    L.DomEvent.on(botaoTodos, 'click', mostraTodos);
+    return botaoTodos;
+  };
+  controleTodos.addTo(mapaRegioes);
+  [mapaSindicatos, mapaRegioes].forEach(m => m.on('click', () => { if (sindicatoSel) mostraTodos(); }));
+  const btTodosLista = document.querySelector('.mr-todos');
+  if (btTodosLista) btTodosLista.addEventListener('click', mostraTodos);
 
   const paneRegioes = mapaRegioes.createPane('regioes');
   paneRegioes.style.zIndex = 390;
@@ -338,7 +386,7 @@
         const reg = regiaoPorCodIbge[l.feature.properties.id];
         if (REGIAO_SEL && reg !== REGIAO_SEL) return;
         const b = l.getBounds();
-        nomes.push({ nome: l.feature.properties.name, centro: b.getCenter(),
+        nomes.push({ nome: l.feature.properties.name, cod: String(l.feature.properties.id), centro: b.getCenter(),
           area: (b.getNorth() - b.getSouth()) * (b.getEast() - b.getWest()) });
       });
       nomes.sort((x, y) => y.area - x.area);
@@ -359,14 +407,15 @@
       }
       function atualizaRotulos() {
         grupoRotulos.clearLayers();
-        if (!REGIAO_SEL && mapaRegioes.getZoom() < 9) return;
+        if (!REGIAO_SEL && !sindicatoSel && mapaRegioes.getZoom() < 9) return;
+        const visiveis = sindicatoSel ? nomes.filter(n => (sindicatoSel.cod_municipios || []).includes(n.cod)) : nomes;
         // o espaço dos pins já começa ocupado, para o nome não ficar escondido atrás deles
         const pins = !REGIAO_SEL ? [] : sindicatos.map(s => {
           const q = mapaRegioes.latLngToContainerPoint([s.lat, s.lng]);
           return { x1: q.x - 15, x2: q.x + 15, y1: q.y - 39, y2: q.y };
         });
         const ocupados = pins.slice();
-        nomes.forEach(n => {
+        visiveis.forEach(n => {
           const linhas = emLinhas(n.nome);
           const larg = Math.max(...linhas.map(t => medidor.measureText(t).width)) + 4;
           const alt = linhas.length * 13 + 2;
@@ -431,8 +480,8 @@
       } else {
         mapaRegioes.fitBounds(camada.getBounds(), { padding: [10, 10] });
       }
-      atualizaRotulos();
-      destacaMunicipios(sindicatoAberto);
+      redesenhaRotulos = atualizaRotulos;
+      selecionaSindicato(sindicatoSel);
     });
 
   // botões no topo dos mapas
