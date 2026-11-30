@@ -386,4 +386,35 @@
   </div>
 </div>
 
+{% if municipios %}
+<div class="cad-sec-mun">
+  <div class="cad-sec" style="border-bottom:0;padding:16px 22px 22px">
+    <h2 style="border:0;padding:0;margin:0 0 12px;display:flex;align-items:center;gap:12px"><span class="n" style="flex:none;width:28px;height:28px;border-radius:50%;background:#1f4a2f;color:#fff;font:700 .85rem Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center">5</span> Presidentes do sindicato</h2>
+    <div class="tabela-wrap" style="margin-top:0">
+    <table>
+      <thead><tr><th>Presidente</th><th>Situação</th><th>Trocado em</th><th>Registrado por</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>{{ (referencia.presidente_nome if referencia else '') or 'Sem presidente cadastrado' }}</strong></td>
+          <td><span style="background:#DCEFDF;color:#14532D;border-radius:999px;padding:3px 12px;font-weight:700;font-size:.8rem">Atual</span></td>
+          <td>—</td><td>—</td>
+        </tr>
+        {% for p in presidentes_anteriores %}
+        <tr>
+          <td>{{ p.nome }}</td>
+          <td><span style="background:#EEF0EC;color:#4F5B54;border-radius:999px;padding:3px 12px;font-weight:700;font-size:.8rem">Saiu</span></td>
+          <td>{{ p.quando.strftime('%d/%m/%Y') }}</td>
+          <td>{{ p.quem }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p style="margin:10px 0 0;color:#6B7A6E;font-size:.82rem">
+      {% if presidentes_anteriores %}"Trocado em" é o dia em que a alteração foi feita no sistema.{% else %}Nenhuma troca de presidente registrada até agora.{% endif %}
+    </p>
+  </div>
+</div>
+{% endif %}
+
 {% endblock %}

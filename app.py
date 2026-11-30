@@ -1745,8 +1745,11 @@ def admin_processo_eleitoral_novo(sindicato_id):
             flash(str(erro))
             return redirect(url_for("admin_processo_eleitoral_novo", sindicato_id=sindicato_id))
         processo = sind.criar_processo_eleitoral(db, sindicato_id, request.form, alterado_por)
-        if processo.situacao == "posse_realizada" and processo.posse_data and processo.mandato_fim:
+        if processo.resultado_mandato == "aplicado":
             flash("Processo eleitoral cadastrado — e já virou o mandato atual do sindicato.")
+        elif processo.resultado_mandato == "antigo":
+            flash("Processo eleitoral cadastrado. Como ele é mais antigo que o mandato atual, "
+                  "o presidente e as datas do sindicato não foram alterados.")
         else:
             flash("Processo eleitoral cadastrado.")
         return redirect(url_for("admin_processos_eleitorais", sindicato_id=sindicato_id))
@@ -1784,8 +1787,11 @@ def admin_processo_eleitoral_editar(sindicato_id, processo_id):
             flash(str(erro))
             return redirect(url_for("admin_processo_eleitoral_editar", sindicato_id=sindicato_id, processo_id=processo_id))
         sind.atualizar_processo_eleitoral(db, processo, request.form, alterado_por)
-        if processo.situacao == "posse_realizada" and processo.posse_data and processo.mandato_fim:
+        if processo.resultado_mandato == "aplicado":
             flash("Processo eleitoral atualizado — e já virou o mandato atual do sindicato.")
+        elif processo.resultado_mandato == "antigo":
+            flash("Processo eleitoral atualizado. Como ele é mais antigo que o mandato atual, "
+                  "o presidente e as datas do sindicato não foram alterados.")
         else:
             flash("Processo eleitoral atualizado.")
         return redirect(url_for("admin_processos_eleitorais", sindicato_id=sindicato_id))
@@ -2213,6 +2219,8 @@ def admin_sindicato_grupo_editar(sindicato_id):
         municipios=municipios,
         municipios_disponiveis=municipios_disponiveis,
         referencia=referencia,
+        presidentes_anteriores=sind.listar_presidentes_anteriores(
+            db, municipios, referencia.presidente_nome if referencia else None),
         regioes_faec=sind.listar_regioes_faec(db),
         apenas_sindicatos=True,
     )

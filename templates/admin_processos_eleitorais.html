@@ -25,7 +25,7 @@
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a class="btn secundario" href="{{ url_for('admin_processo_eleitoral_editar', sindicato_id=sindicato.id, processo_id=p.id) }}" style="padding:7px 14px;font-size:.85rem;">✏️ Editar</a>
-      <form method="post" action="{{ url_for('admin_processo_eleitoral_aplicar', sindicato_id=sindicato.id, processo_id=p.id) }}" style="margin:0;">
+      <form method="post" action="{{ url_for('admin_processo_eleitoral_aplicar', sindicato_id=sindicato.id, processo_id=p.id) }}" style="margin:0;" onsubmit="return confirm('Isso troca o presidente e as datas atuais do sindicato pelos deste processo. Continuar?')">
         <button type="submit" class="secundario" style="padding:7px 14px;font-size:.85rem;">⭐ Usar como mandato atual</button>
       </form>
       <form method="post" action="{{ url_for('admin_processo_eleitoral_excluir', sindicato_id=sindicato.id, processo_id=p.id) }}" style="margin:0;">

@@ -7,6 +7,7 @@ import re
 from datetime import datetime, date, timedelta
 from io import BytesIO
 from xml.sax.saxutils import escape
+import unicodedata
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
@@ -480,14 +481,44 @@ def _substituir_membros(db, processo, cargos, nomes):
         ordem += 1
 
 
+def _processo_mais_antigo_que_o_atual(db, processo):
+    """Evita que salvar um processo de uma eleição passada troque o presidente
+    e as datas atuais pelos antigos."""
+    sindicato = processo.sindicato
+    if sindicato.gestao_inicio:
+        if processo.posse_data < sindicato.gestao_inicio:
+            return True
+    elif processo.mandato_fim < date.today() and any(
+        m.presidente_nome for m in municipios_do_sindicato(db, sindicato.id)
+    ):
+        # sem data do mandato atual: um mandato já vencido não substitui quem está lá
+        return True
+    mais_novo = (
+        db.query(ProcessoEleitoral.id)
+        .filter(
+            ProcessoEleitoral.sindicato_id == sindicato.id,
+            ProcessoEleitoral.id != processo.id,
+            ProcessoEleitoral.situacao == "posse_realizada",
+            ProcessoEleitoral.posse_data > processo.posse_data,
+        )
+        .first()
+    )
+    return mais_novo is not None
+
+
 def _aplicar_automaticamente_se_posse_realizada(db, processo):
-    """Se a situação for \"Posse realizada\" e as datas de início/fim do
+    """Se a situação for "Posse realizada" e as datas de início/fim do
     mandato estiverem preenchidas, já aplica esse processo como o mandato
-    ATUAL do sindicato sozinho — sem precisar clicar em \"Usar como mandato
-    atual\" à parte. Isso é o que alimenta o aviso de \"mandato vencendo\" e
-    a ficha em PDF."""
-    if processo.situacao == "posse_realizada" and processo.posse_data and processo.mandato_fim:
-        aplicar_processo_como_mandato_atual(db, processo)
+    ATUAL do sindicato sozinho — sem precisar clicar em "Usar como mandato
+    atual" à parte. Isso é o que alimenta o aviso de "mandato vencendo" e
+    a ficha em PDF. Devolve "aplicado", "antigo" (não mexeu em nada porque o
+    mandato atual é mais novo) ou None."""
+    if not (processo.situacao == "posse_realizada" and processo.posse_data and processo.mandato_fim):
+        return None
+    if _processo_mais_antigo_que_o_atual(db, processo):
+        return "antigo"
+    aplicar_processo_como_mandato_atual(db, processo)
+    return "aplicado"
 
 
 def criar_processo_eleitoral(db, sindicato_id, form, alterado_por):
@@ -498,7 +529,7 @@ def criar_processo_eleitoral(db, sindicato_id, form, alterado_por):
     db.flush()
     _substituir_membros(db, processo, form.getlist("membro_cargo"), form.getlist("membro_nome"))
     db.commit()
-    _aplicar_automaticamente_se_posse_realizada(db, processo)
+    processo.resultado_mandato = _aplicar_automaticamente_se_posse_realizada(db, processo)
     return processo
 
 
@@ -508,7 +539,7 @@ def atualizar_processo_eleitoral(db, processo, form, alterado_por):
     processo.atualizado_por = _limpar(alterado_por) or "não informado"
     _substituir_membros(db, processo, form.getlist("membro_cargo"), form.getlist("membro_nome"))
     db.commit()
-    _aplicar_automaticamente_se_posse_realizada(db, processo)
+    processo.resultado_mandato = _aplicar_automaticamente_se_posse_realizada(db, processo)
 
 
 def excluir_processo_eleitoral(db, processo):
@@ -531,17 +562,76 @@ def aplicar_processo_como_mandato_atual(db, processo):
     sindicato.gestao_fim = processo.mandato_fim
 
     if processo.presidente_eleito or processo.secretario_eleito:
+        quem = processo.atualizado_por or "não informado"
+        observacao = "Processo eleitoral" + (
+            f" (posse em {processo.posse_data:%d/%m/%Y})" if processo.posse_data else "")
         for municipio in municipios_do_sindicato(db, sindicato.id):
             if processo.presidente_eleito:
                 # presidente novo: a data de nascimento antiga não vale mais
                 atual = (municipio.presidente_nome or "").strip().lower()
                 if atual and atual != processo.presidente_eleito.strip().lower():
                     sindicato.presidente_nascimento = None
-                municipio.presidente_nome = processo.presidente_eleito
-            if processo.secretario_eleito:
-                municipio.secretario_nome = processo.secretario_eleito
+            for campo, valor_novo in (("presidente_nome", processo.presidente_eleito),
+                                      ("secretario_nome", processo.secretario_eleito)):
+                valor_antigo = getattr(municipio, campo)
+                if not valor_novo or valor_antigo == valor_novo:
+                    continue
+                db.add(HistoricoSindicato(
+                    cod_ibge=municipio.cod_ibge, campo=CAMPOS_EDITAVEIS[campo],
+                    valor_antigo=valor_antigo, valor_novo=valor_novo,
+                    alterado_por=quem, observacao=observacao,
+                ))
+                setattr(municipio, campo, valor_novo)
+                municipio.atualizado_em = datetime.utcnow()
+                municipio.atualizado_por = quem
 
     db.commit()
+
+
+def _chave_nome(nome):
+    """Para comparar nomes ignorando maiúsculas, acentos e espaços a mais."""
+    sem_acento = unicodedata.normalize("NFKD", nome or "")
+    sem_acento = "".join(c for c in sem_acento if not unicodedata.combining(c))
+    return " ".join(sem_acento.casefold().split())
+
+
+def listar_presidentes_anteriores(db, municipios, presidente_atual):
+    """Quem já foi presidente deste sindicato, tirado do histórico de
+    alterações: uma linha por pessoa, da troca mais recente pra mais antiga.
+    Só conta o que aconteceu depois que cada município entrou no sindicato,
+    pra não trazer presidentes de onde ele estava antes."""
+    codigos = [m.cod_ibge for m in municipios]
+    if not codigos:
+        return []
+    registros = (
+        db.query(HistoricoSindicato)
+        .filter(
+            HistoricoSindicato.cod_ibge.in_(codigos),
+            HistoricoSindicato.campo.in_([CAMPOS_EDITAVEIS["presidente_nome"], "Sindicato Responsável"]),
+        )
+        .order_by(HistoricoSindicato.alterado_em, HistoricoSindicato.id)
+        .all()
+    )
+    entrada = {r.cod_ibge: r.alterado_em for r in registros if r.campo == "Sindicato Responsável"}
+
+    pessoas = {}
+    for r in registros:
+        if r.campo == "Sindicato Responsável":
+            continue
+        if r.cod_ibge in entrada and r.alterado_em <= entrada[r.cod_ibge]:
+            continue
+        nome = _limpar(r.valor_antigo)
+        chave = _chave_nome(nome)
+        # ignora campo que estava vazio e correção só de acento ou maiúscula
+        if not nome or chave in (_chave_nome(presidente_atual), _chave_nome(r.valor_novo)):
+            continue
+        pessoas[chave] = {
+            "nome": nome,
+            # o banco grava no horário UTC; mostra o do Ceará (UTC-3)
+            "quando": r.alterado_em - timedelta(hours=3),
+            "quem": r.alterado_por,
+        }
+    return sorted(pessoas.values(), key=lambda p: p["quando"], reverse=True)
 
 
 def filtrar_e_ordenar_por_mandato_vencendo(sindicatos, anos):
