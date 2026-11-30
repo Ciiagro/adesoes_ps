@@ -2036,6 +2036,50 @@ def admin_sindicatos_fila():
     )
 
 
+MESES_NOMES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho",
+               "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
+
+
+def _aniversarios_do_mes(itens, ano, mes):
+    """{dia: [presidentes]} de quem faz aniversário no mês."""
+    import calendar
+
+    por_dia = {}
+    for it in itens:
+        nascimento = it["s"].presidente_nascimento
+        if not nascimento or nascimento.month != mes:
+            continue
+        # quem nasceu em 29/02 aparece no dia 28 nos anos sem 29
+        dia = min(nascimento.day, calendar.monthrange(ano, mes)[1])
+        por_dia.setdefault(dia, []).append(dict(it, nascimento=nascimento, dia=dia))
+    for lista in por_dia.values():
+        lista.sort(key=lambda x: x["presidente"] or x["s"].nome)
+    return por_dia
+
+
+@app.route("/admin/sindicatos/aniversarios/pdf")
+def admin_sindicatos_aniversarios_pdf():
+    """Lista em PDF dos aniversariantes do mês escolhido no calendário."""
+    if not pode_ver_sindicatos():
+        return redirect(url_for("admin_login"))
+
+    db = SessionLocal()
+    itens, hoje = _itens_gestao(db)
+    mes = request.args.get("mes", type=int) or hoje.month
+    if not 1 <= mes <= 12:
+        mes = hoje.month
+    por_dia = _aniversarios_do_mes(itens, hoje.year, mes)
+    conteudo = sind.gerar_aniversarios_pdf(
+        [p for d in sorted(por_dia) for p in por_dia[d]], MESES_NOMES[mes - 1])
+    nome_arquivo = f"Aniversarios_Sindicatos_mes_{mes:02d}.pdf"
+
+    return Response(
+        conteudo,
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{nome_arquivo}"'},
+    )
+
+
 @app.route("/admin/sindicatos/aniversarios")
 def admin_sindicatos_aniversarios():
     """Calendário mensal com o aniversário dos presidentes dos sindicatos."""
@@ -2053,21 +2097,8 @@ def admin_sindicatos_aniversarios():
     if not 1 <= mes <= 12:
         mes = hoje.month
 
-    por_dia = {}
-    for it in itens:
-        nascimento = it["s"].presidente_nascimento
-        if not nascimento or nascimento.month != mes:
-            continue
-        # quem nasceu em 29/02 aparece no dia 28 nos anos sem 29
-        dia = min(nascimento.day, calendar.monthrange(ano, mes)[1])
-        por_dia.setdefault(dia, []).append(
-            dict(it, nascimento=nascimento, dia=dia)
-        )
-    for lista in por_dia.values():
-        lista.sort(key=lambda x: x["presidente"] or x["s"].nome)
-
-    meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho",
-             "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
+    por_dia = _aniversarios_do_mes(itens, ano, mes)
+    meses = MESES_NOMES
     return render_template(
         "admin_sindicatos_aniversarios.html",
         pagina_ativa="sindicatos_aniversarios",

@@ -1599,6 +1599,54 @@ def gerar_relatorio_contatos_pdf(db):
     return buffer.read()
 
 
+def gerar_aniversarios_pdf(aniversariantes, nome_mes):
+    """Lista dos presidentes que fazem aniversário no mês, em PDF."""
+    texto = ParagraphStyle("niver_celula", fontName="Helvetica", fontSize=9.5, leading=12)
+    topo = ParagraphStyle("niver_topo", parent=texto, fontName="Helvetica-Bold", textColor=colors.white)
+
+    cabecalho = Table(
+        [[Paragraph(f"ANIVERSARIANTES DE {nome_mes.upper()}<br/>PRESIDENTES DOS SINDICATOS RURAIS",
+                    _ficha_titulo_style)]],
+        colWidths=[273 * mm],
+    )
+    cabecalho.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), _FICHA_VERDE),
+        ("TOPPADDING", (0, 0), (-1, -1), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+    ]))
+    story = [cabecalho, Spacer(1, 4 * mm)]
+
+    if aniversariantes:
+        linhas = [[Paragraph(t, topo) for t in ("Dia", "Presidente", "Sindicato", "Telefone", "E-mail")]]
+        for p in aniversariantes:
+            nascimento = p["nascimento"]
+            valores = (f"{nascimento.day:02d}/{nascimento.month:02d}", p["presidente"] or "—",
+                       p["s"].nome, p["telefone"] or "—", p["email"] or "—")
+            linhas.append([Paragraph(_pdf(v), texto) for v in valores])
+        tabela = Table(linhas, colWidths=[18 * mm, 78 * mm, 52 * mm, 38 * mm, 87 * mm], repeatRows=1)
+        tabela.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), _FICHA_VERDE),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#C9D5C9")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F1F7F1")]),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ]))
+        story.append(tabela)
+    else:
+        story.append(Paragraph(f"Nenhum aniversário cadastrado em {nome_mes}.", texto))
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer, pagesize=landscape(A4),
+        topMargin=12 * mm, bottomMargin=12 * mm,
+        leftMargin=12 * mm, rightMargin=12 * mm,
+        title=f"Aniversariantes de {nome_mes}",
+    )
+    doc.build(story)
+    return buffer.getvalue()
+
+
 # =========================================================
 # Ficha individual do sindicato (dados + histórico) em PDF
 # =========================================================

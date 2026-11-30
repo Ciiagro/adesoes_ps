@@ -65,16 +65,18 @@
   .an-linha .an-item:nth-child(n) b{overflow-wrap:anywhere}
   .an-linha .an-item:nth-child(4) b{white-space:nowrap}
   @media (max-width:900px){.an-linha:not(.an-nada){grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .an-linha .an-item{border-right:0}}
-  /* detalhes compactos */
-  .an-det{padding:0 6px 6px}
-  .an-det .an-det-tit{padding:7px 40px 7px 22px;font-size:.95rem}
-  .an-det .an-linha{margin-top:4px;padding:3px 2px;border-radius:8px}
-  .an-det .an-linha.an-nada{padding:10px 16px}
-  .an-det .an-linha:not(.an-nada){grid-template-columns:minmax(0,.55fr) minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,2fr)}
-  .an-det .an-linha .an-item:nth-child(n){padding:1px 10px;gap:8px;line-height:1.25;font-size:clamp(.74rem,.8vw,.86rem)}
-  .an-det .an-item .an-ico{width:17px;height:17px}
-  .an-det .an-item small{font-size:.82em;line-height:1.15}
+  /* detalhes: meio-termo entre compacto e espacoso */
+  .an-det{padding:0 8px 8px}
+  .an-det .an-det-tit{padding:10px 48px 10px 26px;font-size:1rem}
+  .an-det .an-linha{margin-top:7px;padding:9px 4px;border-radius:11px}
+  .an-det .an-linha.an-nada{padding:16px 20px}
+  .an-det .an-linha:not(.an-nada){grid-template-columns:minmax(0,.7fr) minmax(0,1.55fr) minmax(0,1.1fr) minmax(0,1.15fr) minmax(0,1.95fr)}
+  .an-det .an-linha .an-item:nth-child(1) b{white-space:nowrap}
+  .an-det .an-linha .an-item:nth-child(n){padding:3px 10px;gap:9px;line-height:1.45;font-size:clamp(.76rem,.85vw,.92rem)}
+  .an-det .an-item .an-ico{width:21px;height:21px}
+  .an-det .an-item small{font-size:.86em;line-height:1.35}
   @media (max-width:900px){.an-det .an-linha:not(.an-nada){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+  .an-btn.an-pdf{background:#17602E;color:#fff !important;border-color:#17602E}
 </style>
 
 {{ cab_hero('Aniversários dos Presidentes', 'Calendário de aniversários dos presidentes dos sindicatos rurais.', 'cab-cad') }}
@@ -91,6 +93,7 @@
   <a class="an-btn" href="{{ url_for('admin_sindicatos_aniversarios', mes=proximo) }}">Próximo →</a>
   {% if sem_data %}<span class="an-sem-data"><span class="bola">{{ ico('users') }}</span>{{ sem_data }} de {{ total_ativos }} sindicatos ativos sem aniversário cadastrado</span>{% endif %}
   <a class="an-btn an-direita" href="{{ url_for('admin_sindicatos_aniversarios') }}">{{ ico('cal') }} Mês atual</a>
+  <a class="an-btn an-pdf" href="{{ url_for('admin_sindicatos_aniversarios_pdf', mes=mes) }}">⬇ Baixar em PDF</a>
 </div>
 
 <div class="an-cal">
