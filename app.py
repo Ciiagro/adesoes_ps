@@ -1437,8 +1437,15 @@ def admin_sindicatos():
     sind_ativos = sum(1 for x in _sinds.values() if x.ativo)
     pct_ativos = round(100 * sind_ativos / total_sind) if total_sind else 0
 
+    # nomes dos municípios de cada sindicato (etiquetas da tabela)
+    muns_sind = {}
+    for m in todos_mun:
+        if m.sindicato:
+            muns_sind.setdefault(m.sindicato.id, []).append(m.nome)
+
     return render_template(
         "admin_sindicatos.html",
+        muns_sind=muns_sind,
         mand=_resumo_mandatos(_sinds.values()),
         ids_vencidos=ids_vencidos, ids_breve=ids_breve, total_geral=total_geral, total_ativos=total_ativos, total_sind=total_sind, sind_ativos=sind_ativos, pct_ativos=pct_ativos,
         pagina_ativa="sindicatos",

@@ -193,18 +193,16 @@
 
 </div>
 
-<div class="tabela-wrap">
+<div class="tabela-wrap mun-novo">
 <table class="tab-sind{{ ' ed' if pode_editar_sindicatos }}">
   <colgroup>
-    <col style="width:{{ '17%' if pode_editar_sindicatos else '17%' }}"><col style="width:{{ '16%' if pode_editar_sindicatos else '20%' }}"><col style="width:{{ '17%' if pode_editar_sindicatos else '21%' }}">
-    <col style="width:{{ '22%' if pode_editar_sindicatos else '20%' }}">
-    {% if pode_editar_sindicatos %}<col style="width:19%"><col style="width:9%">{% else %}<col style="width:22%">{% endif %}
+    {% if pode_editar_sindicatos %}<col style="width:17%"><col style="width:14%"><col style="width:22%"><col style="width:25%"><col style="width:15%"><col style="width:7%">
+    {% else %}<col style="width:20%"><col style="width:18%"><col style="width:30%"><col style="width:32%">{% endif %}
   </colgroup>
   <thead>
   <tr>
-    <th>Município</th><th>Região FAEC</th><th>{% if pode_editar_sindicatos %}Sindicato responsável{% else %}Sindicato{% endif %}</th>
-    <th>Presidente</th>
-    {% if pode_editar_sindicatos %}<th>Status</th><th style="text-align:right;white-space:nowrap">Ações</th>{% else %}<th>E-mail</th>{% endif %}
+    <th>Município</th><th>Região FAEC</th><th>Presidente</th><th>Municípios do sindicato</th>
+    {% if pode_editar_sindicatos %}<th class="c">Status</th><th class="c">Ações</th>{% endif %}
   </tr>
   </thead>
   <tbody>
@@ -214,25 +212,25 @@
       <div class="mun-cel"><span class="pin"><svg class="ic2" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 119.5 9 2.5 2.5 0 0112 11.5z"/></svg></span><div>
       {% if pode_editar_sindicatos %}
       <a href="{{ url_for('admin_sindicato_editar', cod_ibge=m.cod_ibge) }}"><strong>{{ m.nome }}</strong></a>
-      <a class="hist" href="{{ url_for('admin_sindicato_historico', cod_ibge=m.cod_ibge) }}">Ver detalhes</a>
       {% else %}
       <strong>{{ m.nome }}</strong>
       {% endif %}
+      <span class="sind-de">Sindicato:
+        {% if pode_editar_sindicatos and m.sindicato %}<a href="{{ url_for('admin_sindicato_grupo_editar', sindicato_id=m.sindicato.id) }}" title="Editar nome, presidente e contatos deste sindicato">{{ m.sindicato.nome }}</a>
+        {% else %}{{ m.sindicato.nome if m.sindicato else '-' }}{% endif %}</span>
+      {% if pode_editar_sindicatos %}<a class="hist" href="{{ url_for('admin_sindicato_historico', cod_ibge=m.cod_ibge) }}">Ver detalhes</a>{% endif %}
       </div></div>
     </td>
     <td>{{ m.regiao_faec or '-' }}</td>
-    <td>
-      {% if pode_editar_sindicatos and m.sindicato %}
-      <a class="sind-cel" href="{{ url_for('admin_sindicato_grupo_editar', sindicato_id=m.sindicato.id) }}" title="Editar nome, presidente e contatos deste sindicato"><svg class="ic2" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4-2.5-6.5-7-6.5 0 4 2.5 6.5 7 6.5z"/><path d="M12 12c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z"/></svg>{{ m.sindicato.nome }}</a>
-      {% else %}
-      {{ m.sindicato.nome if m.sindicato else '-' }}
-      {% endif %}
+    <td class="pres">
+      <b>{{ m.presidente_nome or '-' }}</b>
+      {% if m.email1 %}<small>{{ m.email1 }}</small>{% endif %}
+      {% if pode_editar_sindicatos and m.telefone1 %}<small>{{ m.telefone1 }}</small>{% endif %}
     </td>
-    <td class="pres"{% if pode_editar_sindicatos %} title="{{ m.email1 or '' }}{{ ' · ' if m.email1 and m.telefone1 }}{{ m.telefone1 or '' }}"{% endif %}>
-      {{ m.presidente_nome or '-' }}
-    </td>
+    {% set nomes = muns_sind.get(m.sindicato.id, []) if m.sindicato else [] %}
+    <td><div class="chips">{% for n in nomes[:3] %}<span>{{ n }}</span>{% endfor %}{% for n in nomes[3:] %}<span class="extra" hidden>{{ n }}</span>{% endfor %}{% if nomes|length > 3 %}<button type="button" class="mais" data-n="{{ nomes|length - 3 }}" aria-expanded="false" title="Ver todos os municípios">+{{ nomes|length - 3 }}</button>{% endif %}{% if not nomes %}—{% endif %}</div></td>
     {% if pode_editar_sindicatos %}
-    <td>
+    <td class="c">
       {% if not m.sindicato %}<span class="stt s"><svg class="ic2" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm5 11H7v-2h10v2z"/></svg>Sem sindicato</span>
       {% elif not m.sindicato.ativo %}<span class="stt i"><svg class="ic2" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm5 11H7v-2h10v2z"/></svg>Sindicato inativo</span>
       {% elif m.sindicato.id in ids_vencidos %}<span class="stt v"><svg class="ic2" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2L1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>Mandato vencido</span>
@@ -251,22 +249,20 @@
         </details>
       </div>
     </td>
-    {% else %}
-    <td class="email-cel">{{ m.email1 or '-' }}</td>
     {% endif %}
   </tr>
   {% else %}
-  <tr><td colspan="{{ 6 if pode_editar_sindicatos else 5 }}" class="vazio">Nenhum município encontrado com esse filtro.</td></tr>
+  <tr><td colspan="{{ 6 if pode_editar_sindicatos else 4 }}" class="vazio">Nenhum município encontrado com esse filtro.</td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 {% macro purl(n) %}{{ url_for('admin_sindicatos', pagina=n, **args_base) }}{% endmacro %}
-<div class="pag">
+<div class="pag mun-pag">
   <div class="info">Mostrando {{ item_ini }} a {{ item_fim }} de {{ total }} municípios</div>
   {% if paginas > 1 %}
   <div class="nums">
-    <a class="{{ 'desab' if pagina == 1 }}" href="{{ purl(pagina - 1) }}" aria-label="Página anterior">‹</a>
+    <a class="{{ 'desab' if pagina == 1 }}" href="{{ purl(pagina - 1) }}" aria-label="Página anterior">«</a>
     {% set ult = [] %}
     {% for n in range(1, paginas + 1) %}
       {% if n == 1 or n == paginas or (n >= pagina - 2 and n <= pagina + 2) %}
@@ -275,7 +271,7 @@
         {% set _ = ult.append(n) %}
       {% endif %}
     {% endfor %}
-    <a class="{{ 'desab' if pagina == paginas }}" href="{{ purl(pagina + 1) }}" aria-label="Próxima página">›</a>
+    <a class="{{ 'desab' if pagina == paginas }}" href="{{ purl(pagina + 1) }}" aria-label="Próxima página">»</a>
   </div>
   {% endif %}
   <form method="get" style="display:flex;align-items:center;gap:8px;margin:0;font-size:.88rem;color:var(--ink-faint);">
@@ -286,7 +282,52 @@
     </select>
   </form>
 </div>
+<style>
+  /* tabela no modelo: cabeçalho verde, linhas compactas, etiquetas claras */
+  .tabela-wrap.mun-novo{background:#fff !important;border:0 !important;border-radius:18px 18px 0 0 !important;box-shadow:0 4px 18px rgba(15,60,30,.14) !important}
+  .mun-novo table{margin:0 !important;font-size:clamp(.8rem,.85vw,.95rem) !important}
+  .mun-novo thead th{background:#0B5A27 !important;color:#fff !important;text-transform:none !important;letter-spacing:0 !important;font-family:'Inter',sans-serif !important;font-size:.95rem !important;font-weight:700 !important;padding:13px 14px !important;border:0 !important;text-align:left}
+  .mun-novo thead th:first-child{border-radius:18px 0 0 0}.mun-novo thead th:last-child{border-radius:0 18px 0 0}
+  .mun-novo th.c,.mun-novo td.c{text-align:center !important}
+  .mun-novo tbody td{padding:9px 14px !important;border:0 !important;border-bottom:1px solid #E6ECE7 !important;color:#14211a}
+  .mun-novo .sind-de{display:block;font-size:.82rem;color:#4F5F70}.mun-novo .sind-de a{color:#0F5A28;font-weight:700;text-decoration:none}.mun-novo .sind-de a:hover{text-decoration:underline}
+  .mun-novo .pres b{display:block;font-weight:700;font-size:1.03em;color:#101820}
+  .mun-novo .pres small{display:block;font-size:.88em;color:#46566A;line-height:1.35;overflow-wrap:anywhere}
+  .mun-novo .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .mun-novo .chips span{background:#CBF0D0;color:#0D2B16;border-radius:999px;padding:5px 15px;font-size:.86em;font-weight:600}
+  .mun-novo .chips span[hidden]{display:none}
+  .mun-novo .chips .mais{margin:0;background:#fff;border:1px solid #C9D6CC;color:#0D2B16;border-radius:999px;padding:4px 14px;font:600 .86em 'Inter',sans-serif;cursor:pointer;box-shadow:none}
+  .mun-novo .stt{padding:8px 18px 8px 14px !important}
+  .mun-novo .stt.a{background:#CBF0D0 !important;color:#0D2B16 !important}.mun-novo .stt.v{background:#FFB5B5 !important;color:#3D0B08 !important}.mun-novo .stt.b{background:#FFDA72 !important;color:#3A2600 !important}
+  .mun-novo .stt.a .ic2{color:#0B5A27}
+  .mun-novo .acoes-cel{justify-content:center}
+  .pag.mun-pag{margin:0 0 8px !important;padding:12px 18px;background:#EAF5EC;border-radius:0 0 18px 18px;box-shadow:0 8px 18px rgba(15,60,30,.12);justify-content:flex-end;gap:22px}
+  .mun-pag .info{margin-right:auto;color:#3F5347}
+  .mun-pag .nums{gap:10px}
+  .mun-pag .nums a,.mun-pag .nums span{min-width:40px;height:40px;border-radius:50% !important;border:1px solid #D5E2D8;background:#fff;color:#14211a;font-weight:700;text-decoration:none}
+  .mun-pag .nums .atual{background:#2E9438 !important;border-color:#2E9438 !important;color:#fff !important}
+  .mun-pag .nums .reticencias{border:0;background:none;min-width:16px}
+  .mun-novo thead th:last-child{padding-left:4px !important;padding-right:4px !important}
+  @media(max-width:1500px){
+    .mun-novo tbody td,.mun-novo thead th{padding-left:8px !important;padding-right:8px !important}
+    .mun-novo thead th{font-size:.82rem !important}
+    .mun-novo .stt{font-size:.72rem !important;gap:5px;padding:6px 8px 6px 6px !important}
+    .mun-novo .stt .ic2{width:15px;height:15px}
+    .mun-novo .chips{gap:5px}.mun-novo .chips span,.mun-novo .chips .mais{padding:3px 9px}
+    .mun-novo table.ed col:nth-child(1){width:15% !important}.mun-novo table.ed col:nth-child(2){width:13% !important}.mun-novo table.ed col:nth-child(4){width:23% !important}.mun-novo table.ed col:nth-child(5){width:19% !important}.mun-novo table.ed col:nth-child(6){width:8% !important}
+  }
+  @media(max-width:1000px){.tabela-wrap.mun-novo{overflow-x:auto !important}.mun-novo table{min-width:900px}}
+</style>
 <script>
+  // "+N": mostra ou recolhe os demais municípios do sindicato
+  document.querySelectorAll('.mun-novo .mais').forEach(function(b){
+    b.onclick = function(){
+      var abrir = b.getAttribute('aria-expanded') !== 'true';
+      b.parentNode.querySelectorAll('.extra').forEach(function(x){ x.hidden = !abrir; });
+      b.setAttribute('aria-expanded', abrir);
+      b.textContent = abrir ? '−' : '+' + b.dataset.n;
+    };
+  });
   // menu "⋮" das linhas: fecha ao clicar fora, ao escolher uma opção, ao apertar Esc ou ao abrir outro
   (function(){
     function fechaTodos(exceto){ document.querySelectorAll('.acoes-cel details[open]').forEach(function(d){ if(d!==exceto) d.removeAttribute('open'); }); }
