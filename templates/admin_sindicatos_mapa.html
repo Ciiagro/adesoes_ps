@@ -88,6 +88,16 @@
 </form>
 
 <div class="mp-corpo">
+<div class="mapas-lado-a-lado">
+  <div class="mapa-bloco">
+    <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 14.2 8 2.2 2.2 0 0 1 12 10.2z"/></svg>Sindicatos (sede cadastrada)</h2>
+    <div id="mapa-sindicatos"></div>
+  </div>
+  <div class="mapa-bloco">
+    <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3zm0 2.2 4.5 1.9v11.7L9 15.9V5.2zM5 6.8l2-.8v11.7l-2 .8V6.8zm14 10.4-2 .8V6.3l2-.8v11.7z"/></svg>Municípios por região FAEC</h2>
+    <div id="mapa-regioes"></div>
+  </div>
+</div>
 {% if dados_mapa.regioes %}
 <aside class="mp-lateral">
   <div class="topo">Sindicatos por região</div>
@@ -99,16 +109,6 @@
   {% endif %}
 </aside>
 {% endif %}
-<div class="mapas-lado-a-lado">
-  <div class="mapa-bloco">
-    <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 14.2 8 2.2 2.2 0 0 1 12 10.2z"/></svg>Sindicatos (sede cadastrada)</h2>
-    <div id="mapa-sindicatos"></div>
-  </div>
-  <div class="mapa-bloco">
-    <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3zm0 2.2 4.5 1.9v11.7L9 15.9V5.2zM5 6.8l2-.8v11.7l-2 .8V6.8zm14 10.4-2 .8V6.3l2-.8v11.7z"/></svg>Municípios por região FAEC</h2>
-    <div id="mapa-regioes"></div>
-  </div>
-</div>
 </div>
 
 {% if regiao_filtro %}
@@ -289,23 +289,6 @@
         if (!mostrar && mapaRegioes.hasLayer(grupoRotulos)) mapaRegioes.removeLayer(grupoRotulos);
       }
       mapaRegioes.on('zoomend', atualizaRotulos);
-
-      // pins pequenos marcando onde tem sindicato, por cima das regiões
-      sindicatos.forEach(s => {
-        const iconePinPequeno = L.divIcon({
-          className: 'pin-sindicato',
-          html: `<svg width="14" height="18" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg">
-                   <path d="M13 0C5.8 0 0 5.8 0 13c0 9.2 13 21 13 21s13-11.8 13-21C26 5.8 20.2 0 13 0z"
-                         fill="${s.cor}" stroke="#fff" stroke-width="2.5"/>
-                 </svg>`,
-          iconSize: [14, 18],
-          iconAnchor: [7, 18],
-          popupAnchor: [0, -16],
-        });
-        L.marker([s.lat, s.lng], { icon: iconePinPequeno })
-          .bindTooltip(s.nome)
-          .addTo(mapaRegioes);
-      });
 
       atualizaRotulos();
       if (REGIAO_SEL) {
