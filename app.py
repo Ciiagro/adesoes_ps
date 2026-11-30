@@ -1417,7 +1417,7 @@ def admin_sindicatos():
     todos_mun = sind.listar_municipios(db, "", "", None)
     total_geral = len(todos_mun)
     total_ativos = sum(1 for m in todos_mun if m.sindicato and m.sindicato.ativo)
-    _sinds = {m.sindicato.id: m.sindicato for m in todos_mun if m.sindicato}
+    _sinds = {x.id: x for x in sind.listar_sindicatos(db)}  # inclui sindicato sem município vinculado
     total_sind = len(_sinds)
     sind_ativos = sum(1 for x in _sinds.values() if x.ativo)
     pct_ativos = round(100 * sind_ativos / total_sind) if total_sind else 0
