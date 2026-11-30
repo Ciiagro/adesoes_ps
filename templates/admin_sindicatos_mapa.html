@@ -200,33 +200,35 @@
     maxZoom: 19
   }).addTo(mapaSindicatos);
 
+  // pin na sede do sindicato (usado nos dois mapas)
+  function criaPin(s) {
+    const municipiosTxt = s.municipios.length ? s.municipios.join(', ') : 'nenhum município vinculado';
+    const iconePin = L.divIcon({
+      className: 'pin-sindicato',
+      html: `<svg width="30" height="39" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg">
+               <path d="M13 0C5.8 0 0 5.8 0 13c0 9.2 13 21 13 21s13-11.8 13-21C26 5.8 20.2 0 13 0z"
+                     fill="${s.cor}" stroke="#fff" stroke-width="2"/>
+               <circle cx="13" cy="13" r="5" fill="#fff"/>
+             </svg>`,
+      iconSize: [30, 39],
+      iconAnchor: [15, 39],
+      popupAnchor: [0, -35],
+    });
+    return L.marker([s.lat, s.lng], { icon: iconePin, title: s.nome, zIndexOffset: 1000 }).bindPopup(
+      `<b>${s.nome}</b>${s.ativo ? '' : ' (inativo)'}<br>` +
+      `${s.regiao || 'sem região definida'}<br>` +
+      `Municípios: ${municipiosTxt}<br>` +
+      `<div style="margin-top:8px;display:flex;gap:10px;">` +
+      `<a href="${URL_EDITAR_TEMPLATE.replace('999999', s.id)}">✏️ Ver/editar</a>` +
+      `<a href="${URL_FICHA_TEMPLATE.replace('999999', s.id)}" target="_blank">📄 Ficha em PDF</a>` +
+      `</div>`,
+      { maxWidth: 300 }
+    );
+  }
+
   if (sindicatos.length > 0) {
     const grupo = L.featureGroup();
-    sindicatos.forEach(s => {
-      const municipiosTxt = s.municipios.length ? s.municipios.join(', ') : 'nenhum município vinculado';
-      const iconePin = L.divIcon({
-        className: 'pin-sindicato',
-        html: `<svg width="30" height="39" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg">
-                 <path d="M13 0C5.8 0 0 5.8 0 13c0 9.2 13 21 13 21s13-11.8 13-21C26 5.8 20.2 0 13 0z"
-                       fill="${s.cor}" stroke="#fff" stroke-width="2"/>
-                 <circle cx="13" cy="13" r="5" fill="#fff"/>
-               </svg>`,
-        iconSize: [30, 39],
-        iconAnchor: [15, 39],
-        popupAnchor: [0, -35],
-      });
-      const marcador = L.marker([s.lat, s.lng], { icon: iconePin }).bindPopup(
-        `<b>${s.nome}</b>${s.ativo ? '' : ' (inativo)'}<br>` +
-        `${s.regiao || 'sem região definida'}<br>` +
-        `Municípios: ${municipiosTxt}<br>` +
-        `<div style="margin-top:8px;display:flex;gap:10px;">` +
-        `<a href="${URL_EDITAR_TEMPLATE.replace('999999', s.id)}">✏️ Ver/editar</a>` +
-        `<a href="${URL_FICHA_TEMPLATE.replace('999999', s.id)}" target="_blank">📄 Ficha em PDF</a>` +
-        `</div>`,
-        { maxWidth: 300 }
-      );
-      marcador.addTo(grupo);
-    });
+    sindicatos.forEach(s => criaPin(s).addTo(grupo));
     grupo.addTo(mapaSindicatos);
     mapaSindicatos.fitBounds(grupo.getBounds(), { padding: [30, 30], maxZoom: 12 });
   }
@@ -240,6 +242,9 @@
 
   // camada própria dos municípios: na visão geral a transparência vale pra camada
   // inteira, assim municípios da mesma região se juntam sem linha entre eles
+  // na região escolhida, o pin também aparece neste mapa, onde fica cada sindicato
+  if (REGIAO_SEL) sindicatos.forEach(s => criaPin(s).addTo(mapaRegioes));
+
   const paneRegioes = mapaRegioes.createPane('regioes');
   paneRegioes.style.zIndex = 390;
   if (!REGIAO_SEL) paneRegioes.style.opacity = 0.9;
@@ -334,14 +339,25 @@
       function atualizaRotulos() {
         grupoRotulos.clearLayers();
         if (!REGIAO_SEL && mapaRegioes.getZoom() < 9) return;
-        const ocupados = [];
+        // o espaço dos pins já começa ocupado, para o nome não ficar escondido atrás deles
+        const pins = !REGIAO_SEL ? [] : sindicatos.map(s => {
+          const q = mapaRegioes.latLngToContainerPoint([s.lat, s.lng]);
+          return { x1: q.x - 15, x2: q.x + 15, y1: q.y - 39, y2: q.y };
+        });
+        const ocupados = pins.slice();
         nomes.forEach(n => {
           const linhas = emLinhas(n.nome);
           const larg = Math.max(...linhas.map(t => medidor.measureText(t).width)) + 4;
           const alt = linhas.length * 13 + 2;
           const c = mapaRegioes.latLngToContainerPoint(n.centro);
-          // tenta no centro e, se estiver ocupado, um pouco acima ou abaixo
-          for (const desvio of [0, -11, 11]) {
+          // tenta no centro e, se estiver ocupado, um pouco acima ou abaixo;
+          // se for um pin no caminho, logo abaixo ou logo acima dele
+          const desvios = [0, -11, 11];
+          pins.forEach(p => {
+            if (c.x + larg / 2 <= p.x1 || c.x - larg / 2 >= p.x2) return;
+            [p.y2 - c.y + alt / 2 + 1, p.y1 - c.y - alt / 2 - 1].forEach(d => { if (Math.abs(d) <= 55) desvios.push(d); });
+          });
+          for (const desvio of desvios) {
             const cx = { x1: c.x - larg / 2, x2: c.x + larg / 2, y1: c.y + desvio - alt / 2, y2: c.y + desvio + alt / 2 };
             if (ocupados.some(o => cx.x1 < o.x2 && cx.x2 > o.x1 && cx.y1 < o.y2 && cx.y2 > o.y1)) continue;
             ocupados.push(cx);
