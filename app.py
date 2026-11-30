@@ -1384,6 +1384,21 @@ def admin_estatisticas():
 # Sindicatos Rurais x Municípios
 # ---------------------------------------------------------------
 
+def _resumo_mandatos(sindicatos):
+    """Quantos sindicatos ativos estão com o mandato em dia (fim hoje ou depois)."""
+    from datetime import date as _date
+    hoje = _date.today()
+    ativos = [s for s in sindicatos if s.ativo]
+    em_dia = sum(1 for s in ativos if s.gestao_fim and s.gestao_fim >= hoje)
+    return {
+        "ativos": len(ativos),
+        "em_dia": em_dia,
+        "sem_data": sum(1 for s in ativos if not s.gestao_fim),
+        # arredonda pra baixo: só mostra 100% quando todos estão mesmo em dia
+        "pct": (100 * em_dia // len(ativos)) if ativos else 0,
+    }
+
+
 @app.route("/admin/sindicatos")
 def admin_sindicatos():
     """Lista de municípios com o sindicato/presidente atual, com filtro por
@@ -1424,6 +1439,7 @@ def admin_sindicatos():
 
     return render_template(
         "admin_sindicatos.html",
+        mand=_resumo_mandatos(_sinds.values()),
         ids_vencidos=ids_vencidos, ids_breve=ids_breve, total_geral=total_geral, total_ativos=total_ativos, total_sind=total_sind, sind_ativos=sind_ativos, pct_ativos=pct_ativos,
         pagina_ativa="sindicatos",
         municipios=municipios,
@@ -1872,6 +1888,7 @@ def admin_sindicatos_lista():
     return render_template(
         "admin_sindicatos_lista.html",
         pagina_ativa="sindicatos_lista",
+        mand=_resumo_mandatos(sindicatos),
         linhas=linhas, regioes=regioes,
         ids_vencidos=ids_vencidos, ids_breve=ids_breve,
         total_sind=len(linhas),
