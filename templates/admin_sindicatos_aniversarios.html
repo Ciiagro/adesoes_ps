@@ -59,6 +59,12 @@
   .an-item .an-ico{width:22px;height:22px}
   .an-item:not(:nth-child(2)){flex-shrink:0}
   .an-item small{font-size:.9em}
+  /* detalhes: mesmas larguras de coluna em todas as linhas */
+  .an-linha:not(.an-nada){display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.6fr)}
+  .an-linha .an-item:nth-child(n){white-space:normal}
+  .an-linha .an-item:nth-child(n) b{overflow-wrap:anywhere}
+  .an-linha .an-item:nth-child(4) b{white-space:nowrap}
+  @media (max-width:900px){.an-linha:not(.an-nada){grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .an-linha .an-item{border-right:0}}
 </style>
 
 {{ cab_hero('Aniversários dos Presidentes', 'Calendário de aniversários dos presidentes dos sindicatos rurais.', 'cab-cad') }}
