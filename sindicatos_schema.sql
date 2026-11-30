@@ -136,3 +136,6 @@ CREATE TABLE IF NOT EXISTS sindicatos.diretoria_membros (
 
 CREATE INDEX IF NOT EXISTS ix_processos_eleitorais_sindicato ON sindicatos.processos_eleitorais(sindicato_id);
 CREATE INDEX IF NOT EXISTS ix_diretoria_membros_processo ON sindicatos.diretoria_membros(processo_eleitoral_id);
+
+-- Data de nascimento do presidente do sindicato (seguro rodar de novo):
+ALTER TABLE sindicatos.sindicatos ADD COLUMN IF NOT EXISTS presidente_nascimento DATE;

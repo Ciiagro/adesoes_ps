@@ -2,10 +2,8 @@
 {% block title %}Histórico · {{ municipio.nome }}{% endblock %}
 {% block admin_content %}
 <a class="link-voltar" href="{{ url_for('admin_sindicato_editar', cod_ibge=municipio.cod_ibge) }}">← Voltar para edição</a>
-<div class="page-head">
-  <h1>Histórico de {{ municipio.nome }}</h1>
-  <p class="sub">Todas as alterações já feitas nesse município (nada aqui é apagado).</p>
-</div>
+{% from '_cab_hero.html' import cab_hero %}
+{{ cab_hero('Histórico do Município', municipio.nome ~ ': todas as alterações já feitas (nada aqui é apagado).', 'cab-cad') }}
 
 <div class="tabela-wrap">
 <table>

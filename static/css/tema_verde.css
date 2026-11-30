@@ -230,3 +230,10 @@ a.btn-vp{background:#176B31 !important;color:#fff !important;border:1.5px solid 
 .sidebar a.nav-item.ativo::before{content:"";position:absolute;left:-14px;top:0;bottom:0;width:7px;border-radius:0 6px 6px 0;background:#35D07F}
 .sidebar a.nav-item:hover{background:rgba(255,255,255,.12) !important}
 .sidebar a.nav-item.ativo:hover{background:#F1F8F2 !important}
+
+/* a paisagem ocupa só o espaço que sobra, sem passar por cima do título */
+.cab-hero .cab-fotobox{aspect-ratio:auto !important;width:calc(100% - 660px) !important;background-size:cover !important;background-position:left center !important}
+.cab-hero .cab-txt{max-width:520px !important}
+/* cadastro do sindicato: título padrão acima da barra de botões */
+.cab-hero.cab-cad{margin:0 0 12px !important;min-height:120px}
+.cad-fixo{margin-top:0 !important}

@@ -2,14 +2,8 @@
 {% block title %}Novo sindicato{% endblock %}
 {% block admin_content %}
 <a class="link-voltar" href="{{ url_for('admin_sindicatos') }}">← Voltar para a lista</a>
-<div class="page-head">
-  <h1>Cadastrar novo sindicato</h1>
-  <p class="sub">
-    Preencha o nome, os contatos e escolha quais municípios passam a ser dele —
-    tudo de uma vez. Os municípios escolhidos deixam de pertencer ao sindicato
-    anterior (a mudança fica registrada no histórico de cada um).
-  </p>
-</div>
+{% from '_cab_hero.html' import cab_hero %}
+{{ cab_hero('Cadastrar novo sindicato', 'Preencha o nome, os contatos e escolha os municípios. Eles deixam o sindicato anterior (fica no histórico).', 'cab-cad') }}
 
 <form method="post" class="secao-card">
   <h2>Dados do sindicato</h2>
@@ -21,6 +15,10 @@
     <label style="grid-column:1/-1;">
       <span class="rot" style="display:block;margin-bottom:5px;">Presidente do Sindicato</span>
       <input type="text" name="presidente_nome" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
+    </label>
+    <label style="grid-column:1/-1;">
+      <span class="rot" style="display:block;margin-bottom:5px;">Data de nascimento do presidente</span>
+      <input type="date" name="presidente_nascimento" style="width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;">
     </label>
     <label style="grid-column:1/-1;">
       <span class="rot" style="display:block;margin-bottom:5px;">Secretário(a) do Sindicato</span>

@@ -207,6 +207,7 @@ class SindicatoRural(Base):
     foto_presidente = Column(LargeBinary)
     foto_presidente_tipo = Column(String(50))
     foto_presidente_url = Column(String(500))
+    presidente_nascimento = Column(Date)
     gestao_inicio = Column(Date)
     gestao_fim = Column(Date)
 

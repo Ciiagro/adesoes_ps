@@ -830,6 +830,7 @@ def admin_login():
         # ao mesmo tempo, se a pessoa logasse duas vezes sem sair antes).
         session.pop("admin_ok", None)
         session.pop("gestao_sindicato_ok", None)
+        session.pop("aniv_visto", None)
         session.pop("carreta_admin_ok", None)
         session.pop("carreta_leitura_ok", None)
 
@@ -865,6 +866,7 @@ def sindicatos_entrada():
             session.pop("carreta_admin_ok", None)
             session.pop("carreta_leitura_ok", None)
             session["gestao_sindicato_ok"] = True
+            session.pop("aniv_visto", None)
             return redirect(url_for("admin_sindicatos_lista"))
         flash("Senha incorreta.")
     return render_template("sindicatos_entrada.html")
@@ -2002,6 +2004,52 @@ def admin_sindicatos_fila():
     )
 
 
+@app.route("/admin/sindicatos/aniversarios")
+def admin_sindicatos_aniversarios():
+    """Calendário mensal com o aniversário dos presidentes dos sindicatos."""
+    if not pode_ver_sindicatos():
+        return redirect(url_for("admin_login"))
+
+    import calendar
+    from datetime import date as _date
+
+    db = SessionLocal()
+    itens, hoje = _itens_gestao(db)
+    ano = request.args.get("ano", type=int) or hoje.year
+    mes = request.args.get("mes", type=int) or hoje.month
+    if not (1 <= mes <= 12 and 1900 <= ano <= 2200):
+        ano, mes = hoje.year, hoje.month
+
+    por_dia = {}
+    for it in itens:
+        nascimento = it["s"].presidente_nascimento
+        if not nascimento or nascimento.month != mes:
+            continue
+        # quem nasceu em 29/02 aparece no dia 28 nos anos sem 29
+        dia = min(nascimento.day, calendar.monthrange(ano, mes)[1])
+        por_dia.setdefault(dia, []).append(
+            dict(it, nascimento=nascimento, dia=dia, idade=ano - nascimento.year)
+        )
+    for lista in por_dia.values():
+        lista.sort(key=lambda x: x["presidente"] or x["s"].nome)
+
+    meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho",
+             "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
+    return render_template(
+        "admin_sindicatos_aniversarios.html",
+        pagina_ativa="sindicatos_aniversarios",
+        ano=ano, mes=mes, meses=meses, hoje=hoje,
+        semanas=calendar.Calendar(firstweekday=6).monthdayscalendar(ano, mes),
+        por_dia=por_dia,
+        aniversariantes=[p for d in sorted(por_dia) for p in por_dia[d]],
+        anterior=(ano - 1, 12) if mes == 1 else (ano, mes - 1),
+        proximo=(ano + 1, 1) if mes == 12 else (ano, mes + 1),
+        sem_data=sum(1 for it in itens if not it["s"].presidente_nascimento),
+        total_ativos=len(itens),
+        apenas_sindicatos=True, pode_editar_sindicatos=gestao_sindicato_logado(),
+    )
+
+
 @app.route("/admin/sindicatos/qualidade")
 def admin_sindicatos_qualidade():
     """Qualidade do cadastro dos sindicatos ativos."""
@@ -2085,6 +2133,7 @@ def admin_sindicato_grupo_editar(sindicato_id):
         ativo_novo = request.form.get("ativo") == "on"
         sind.atualizar_status_sindicato(db, sindicato, ativo_novo)
 
+        nascimento_antes = sindicato.presidente_nascimento
         try:
             sind.atualizar_endereco_geo_foto_sindicato(
                 db, sindicato,
@@ -2096,6 +2145,7 @@ def admin_sindicato_grupo_editar(sindicato_id):
                 gestao_fim=request.form.get("gestao_fim", ""),
                 regiao_faec=request.form.get("regiao_faec", ""),
                 remover_foto=request.form.get("remover_foto_presidente") == "1",
+                presidente_nascimento=request.form.get("presidente_nascimento"),
             )
         except ValueError as erro:
             flash(str(erro))
@@ -2108,6 +2158,8 @@ def admin_sindicato_grupo_editar(sindicato_id):
         )
         if total:
             flash(f"Dados atualizados em {total} de {qtd} município(s) vinculado(s) a {sindicato.nome}.")
+        elif sindicato.presidente_nascimento != nascimento_antes:
+            flash("Data de nascimento do presidente atualizada.")
         else:
             flash("Nenhum campo foi alterado.")
         return redirect(url_for("admin_sindicato_grupo_editar", sindicato_id=sindicato_id))
@@ -2279,6 +2331,56 @@ def admin_reenviar_assinatura(adesao_id, papel):
 # =========================================================
 # Carreta do Agro: formulário público de solicitação + painel admin
 # =========================================================
+
+def _aniversariantes_do_dia():
+    """Presidentes que fazem aniversário hoje, para o aviso que aparece ao
+    abrir o sistema (uma vez por dia em cada login)."""
+    import calendar
+    from datetime import timedelta
+
+    if not pode_ver_sindicatos():
+        return []
+    # horário do Ceará (UTC-3), pois o servidor na internet usa UTC
+    hoje = (datetime.utcnow() - timedelta(hours=3)).date()
+    if session.get("aniv_visto") == hoje.isoformat():
+        return []
+
+    def faz_hoje(n):
+        if (n.month, n.day) == (hoje.month, hoje.day):
+            return True
+        # nascidos em 29/02 comemoram em 28/02 nos anos sem 29
+        return ((n.month, n.day) == (2, 29) and (hoje.month, hoje.day) == (2, 28)
+                and not calendar.isleap(hoje.year))
+
+    db = SessionLocal()
+    try:
+        lista = []
+        for sd in sind.listar_sindicatos(db):
+            nascimento = sd.presidente_nascimento
+            if not sd.ativo or not nascimento or not faz_hoje(nascimento):
+                continue
+            ref = sind.melhor_referencia(sind.municipios_do_sindicato(db, sd.id))
+            lista.append({
+                "presidente": ref.presidente_nome if ref else None,
+                "telefone": ref.telefone1 if ref else None,
+                "sindicato": sd.nome,
+                "idade": hoje.year - nascimento.year,
+            })
+    except Exception:
+        # o aviso nunca pode derrubar as telas do sistema
+        db.rollback()
+        app.logger.exception("Não consegui buscar os aniversariantes do dia")
+        return []
+
+    if lista:
+        session["aniv_visto"] = hoje.isoformat()
+    return lista
+
+
+@app.context_processor
+def _injetar_aniversariantes():
+    return {"aniversariantes_do_dia": _aniversariantes_do_dia}
+
 
 @app.context_processor
 def _injetar_meses_nomes():

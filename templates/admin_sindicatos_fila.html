@@ -13,6 +13,8 @@
   .fr-badge{margin-left:auto;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.88);border-radius:16px;padding:12px 22px;color:#0F5A28}
   .fr-badge b{font-family:'Fraunces',serif;font-size:2.8rem;line-height:1;font-weight:700}
   .fr-badge span{display:block;font-weight:700;font-size:1.05rem}
+  .fr-pend{display:flex;justify-content:flex-end;margin:0 0 14px}
+  .fr-pend .fr-badge{background:#fff;box-shadow:0 3px 14px rgba(15,107,46,.14)}
   .fr-bar{display:flex;gap:12px;margin:0 0 14px;flex-wrap:wrap}
   .fr-bar .busca{flex:1 1 320px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:0 18px;box-shadow:0 2px 8px rgba(15,107,46,.12);height:46px}
   .fr-bar input{border:0;outline:0;flex:1;font-size:.95rem;background:transparent;height:44px;margin:0;padding:0}
@@ -50,9 +52,9 @@
   .fr-vazio{padding:20px;color:#4F6354}
 </style>
 
-<div class="fr-head">
-  <svg class="fr-ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="10" width="38" height="46" rx="5" fill="#fff" stroke="#176B31" stroke-width="4"/><rect x="20" y="5" width="18" height="10" rx="3" fill="#176B31"/><path d="M17 26h24M17 34h24M17 42h12" stroke="#176B31" stroke-width="3.5" stroke-linecap="round"/><circle cx="47" cy="46" r="13" fill="#2E9E4F"/><path d="M41 46l4 4 8-9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <div><h1>Fila de Regularização</h1><p class="sub">Mandatos vencidos, ordenados pelo maior tempo de atraso</p></div>
+{% from '_cab_hero.html' import cab_hero %}
+{{ cab_hero('Fila de Regularização', 'Mandatos vencidos, ordenados pelo maior tempo de atraso', 'cab-cad') }}
+<div class="fr-pend">
   <div class="fr-badge">
     <svg viewBox="0 0 24 24" width="44" height="44" fill="#2E9E4F" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="8.5" r="2.7"/><path d="M2 20c0-3.6 2.7-6 6-6s6 2.4 6 6zM14.500 14.300c.6-.2 1.300-.3 2-.3 3 0 5.500 1.900 5.500 5v1h-6.500c0-2.300-.4-4-1-5.700z"/></svg>
     <div><b>{{ total_fila }}</b><span>Pendentes</span></div>

@@ -2,10 +2,8 @@
 {% block title %}{% if processo %}Editar{% else %}Novo{% endif %} Processo Eleitoral · {{ sindicato.nome }}{% endblock %}
 {% block admin_content %}
 <a class="link-voltar" href="{{ url_for('admin_processos_eleitorais', sindicato_id=sindicato.id) }}">← Voltar para o histórico</a>
-<div class="page-head">
-  <h1>{% if processo %}Editar{% else %}Novo{% endif %} Processo Eleitoral</h1>
-  <p class="sub">{{ sindicato.nome }}</p>
-</div>
+{% from '_cab_hero.html' import cab_hero %}
+{{ cab_hero(('Editar' if processo else 'Novo') ~ ' Processo Eleitoral', sindicato.nome, 'cab-cad') }}
 
 <form method="post" class="secao-card">
   <h2>Datas do processo</h2>

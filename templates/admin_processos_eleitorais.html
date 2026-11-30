@@ -2,14 +2,9 @@
 {% block title %}Processos Eleitorais · {{ sindicato.nome }}{% endblock %}
 {% block admin_content %}
 <a class="link-voltar" href="{{ url_for('admin_sindicato_grupo_editar', sindicato_id=sindicato.id) }}">← Voltar para o sindicato</a>
-<div class="page-head">
-  <h1>Processos Eleitorais · {{ sindicato.nome }}</h1>
-  <p class="sub">
-    Histórico de todos os ciclos eleitorais já registrados (edital, registro de chapa,
-    eleição e posse), do mais recente pro mais antigo.
-  </p>
-  <a class="btn" href="{{ url_for('admin_processo_eleitoral_novo', sindicato_id=sindicato.id) }}" style="margin-top:10px;">➕ Novo processo eleitoral</a>
-</div>
+{% from '_cab_hero.html' import cab_hero %}
+{{ cab_hero('Processos Eleitorais', sindicato.nome ~ ': histórico dos ciclos eleitorais, do mais recente ao mais antigo.', 'cab-cad') }}
+<div style="margin:0 0 16px"><a class="btn" href="{{ url_for('admin_processo_eleitoral_novo', sindicato_id=sindicato.id) }}">➕ Novo processo eleitoral</a></div>
 
 {% if not processos %}
 <div class="secao-card">

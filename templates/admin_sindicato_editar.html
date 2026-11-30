@@ -2,13 +2,8 @@
 {% block title %}Editar · {{ municipio.nome }}{% endblock %}
 {% block admin_content %}
 <a class="link-voltar" href="{{ url_for('admin_sindicatos') }}">← Voltar para a lista</a>
-<div class="page-head">
-  <h1>{{ municipio.nome }}</h1>
-  <p class="sub">
-    Região FAEC: {{ municipio.regiao_faec or '-' }} · Região Sebrae: {{ municipio.regiao_sebrae or '-' }}
-    · Região Planejamento: {{ municipio.regiao_planejamento or '-' }}
-  </p>
-</div>
+{% from '_cab_hero.html' import cab_hero %}
+{{ cab_hero('Município: ' ~ municipio.nome, 'Região FAEC: ' ~ (municipio.regiao_faec or '-') ~ ' · Sebrae: ' ~ (municipio.regiao_sebrae or '-') ~ ' · Planejamento: ' ~ (municipio.regiao_planejamento or '-'), 'cab-cad') }}
 
 <form method="post" class="secao-card">
   <h2>Região FAEC</h2>

@@ -486,6 +486,10 @@ def aplicar_processo_como_mandato_atual(db, processo):
     if processo.presidente_eleito or processo.secretario_eleito:
         for municipio in municipios_do_sindicato(db, sindicato.id):
             if processo.presidente_eleito:
+                # presidente novo: a data de nascimento antiga não vale mais
+                atual = (municipio.presidente_nome or "").strip().lower()
+                if atual and atual != processo.presidente_eleito.strip().lower():
+                    sindicato.presidente_nascimento = None
                 municipio.presidente_nome = processo.presidente_eleito
             if processo.secretario_eleito:
                 municipio.secretario_nome = processo.secretario_eleito
@@ -840,7 +844,7 @@ def _texto_para_data(valor):
 
 def atualizar_endereco_geo_foto_sindicato(db, sindicato, endereco, latitude, longitude, arquivo_foto,
                                            gestao_inicio=None, gestao_fim=None, regiao_faec=None,
-                                           remover_foto=False):
+                                           remover_foto=False, presidente_nascimento=None):
     """Atualiza endereço, coordenadas (georreferência), início/fim da gestão
     do presidente atual, a região FAEC do próprio sindicato e, se enviada,
     a foto do presidente de um sindicato.
@@ -858,6 +862,12 @@ def atualizar_endereco_geo_foto_sindicato(db, sindicato, endereco, latitude, lon
     sindicato.longitude = _texto_para_float(longitude)
     sindicato.gestao_inicio = _texto_para_data(gestao_inicio)
     sindicato.gestao_fim = _texto_para_data(gestao_fim)
+    # None = o formulário não mandou o campo (mantém); "" = apagar a data
+    if presidente_nascimento is not None:
+        nascimento = _texto_para_data(presidente_nascimento)
+        if nascimento and nascimento > date.today():
+            raise ValueError("A data de nascimento do presidente não pode ser no futuro.")
+        sindicato.presidente_nascimento = nascimento
 
     if arquivo_foto and arquivo_foto.filename:
         tipo = (arquivo_foto.mimetype or "").lower()
@@ -960,7 +970,11 @@ def criar_sindicato_com_municipios(db, nome, form, cod_ibges_selecionados, alter
     """Cadastra o sindicato E já atribui os municípios escolhidos a ele,
     aplicando os mesmos dados de contato do formulário a cada um. Levanta
     ValueError se já existir um sindicato com esse nome."""
+    nascimento = _texto_para_data(form.get("presidente_nascimento"))
+    if nascimento and nascimento > date.today():
+        raise ValueError("A data de nascimento do presidente não pode ser no futuro.")
     sindicato = criar_sindicato(db, nome, regiao_faec=form.get("regiao_faec"))
+    sindicato.presidente_nascimento = nascimento
 
     alterado_por = _limpar(alterado_por) or "não informado"
     observacao = _limpar(observacao) or f'Cadastro do sindicato "{sindicato.nome}"'

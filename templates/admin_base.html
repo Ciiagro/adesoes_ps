@@ -248,7 +248,7 @@
   }
 </style>
 {% block extra_head %}{% endblock %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/tema_verde.css') }}?v=20261118j">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tema_verde.css') }}?v=20261130a">
 </head>
 <body>
 <div class="layout">
@@ -276,6 +276,7 @@
       <a class="nav-item {{ 'ativo' if pagina_ativa == 'sindicatos' else '' }}" href="{{ url_for('admin_sindicatos') }}"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg></span> Municípios</a>
       <a class="nav-item {{ 'ativo' if pagina_ativa == 'mapa_sindicatos' else '' }}" href="{{ url_for('admin_sindicatos_mapa') }}"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M9 3 3 5.500v15.500l6-2.500 6 2.500 6-2.500V3l-6 2.500L9 3zm0 2.300 4.500 1.900v11.500L9 16.800V5.300z"/></svg></span> Mapa dos Sindicatos</a>
       <a class="nav-item {{ 'ativo' if pagina_ativa == 'processos_eleitorais' else '' }}" href="{{ url_for('admin_todos_processos_eleitorais') }}"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M4 13h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7zm2.500-3L8 4h8l1.500 6H15l-1-2h-4l-1 2H6.500zM11 15v2h2v-2h-2z"/></svg></span> Processos Eleitorais</a>
+      <a class="nav-item {{ 'ativo' if pagina_ativa == 'sindicatos_aniversarios' else '' }}" href="{{ url_for('admin_sindicatos_aniversarios') }}"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zM5 10v10h14V10H5zm7 2 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg></span> Aniversários</a>
       <div class="nav-sep">Carreta (Agro/Saúde)</div>
       <a class="nav-item {{ 'ativo' if pagina_ativa == 'carreta_painel' else '' }}" href="{{ url_for('admin_carreta_painel') }}"><span class="ic">📊</span> Painel</a>
       <a class="nav-item {{ 'ativo' if pagina_ativa == 'carreta' else '' }}" href="{{ url_for('admin_carreta', status='pendente' if carreta_pendentes_count else None) }}"><span class="ic">🚛</span> Solicitações{% if carreta_pendentes_count %}<span class="contador">{{ carreta_pendentes_count }}</span>{% endif %}</a>
@@ -292,6 +293,7 @@
       <a class="nav-item {{ 'ativo' if pagina_ativa == 'sindicatos' else '' }}" href="{{ url_for('admin_sindicatos') }}"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg></span> Municípios</a>
       <a class="nav-item {{ 'ativo' if pagina_ativa == 'mapa_sindicatos' else '' }}" href="{{ url_for('admin_sindicatos_mapa') }}"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M9 3 3 5.500v15.500l6-2.500 6 2.500 6-2.500V3l-6 2.500L9 3zm0 2.300 4.500 1.900v11.500L9 16.800V5.300z"/></svg></span> Mapa dos Sindicatos</a>
       <a class="nav-item {{ 'ativo' if pagina_ativa == 'processos_eleitorais' else '' }}" href="{{ url_for('admin_todos_processos_eleitorais') }}"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M4 13h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7zm2.500-3L8 4h8l1.500 6H15l-1-2h-4l-1 2H6.500zM11 15v2h2v-2h-2z"/></svg></span> Processos Eleitorais</a>
+      <a class="nav-item {{ 'ativo' if pagina_ativa == 'sindicatos_aniversarios' else '' }}" href="{{ url_for('admin_sindicatos_aniversarios') }}"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zM5 10v10h14V10H5zm7 2 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg></span> Aniversários</a>
       {% endif %}
 
       {% if apenas_carreta %}
@@ -342,6 +344,30 @@
   });
 })();
 </script>
+{% set niver = aniversariantes_do_dia() if aniversariantes_do_dia is defined and not apenas_carreta else [] %}
+{% if niver %}
+<div id="aviso-niver" style="position:fixed;inset:0;z-index:9999;background:rgba(10,40,20,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div role="dialog" aria-modal="true" aria-labelledby="niver-tit" style="background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:480px;max-height:85vh;overflow:auto">
+    <div style="background:#176B31;color:#fff;padding:18px 24px;text-align:center">
+      <div style="font-size:2.4rem;line-height:1">🎂</div>
+      <div id="niver-tit" style="font-size:1.35rem;font-weight:800;margin-top:6px">{{ 'Aniversariante do dia' if niver|length == 1 else 'Aniversariantes do dia' }}</div>
+    </div>
+    <div style="padding:8px 24px">
+      {% for p in niver %}
+      <div style="padding:12px 0;border-bottom:1px solid #E3EDE4">
+        <div style="font-weight:800;font-size:1.08rem;color:#14301E">{{ p.presidente or 'Presidente sem nome' }}</div>
+        <div style="color:#4F6354">Sindicato Rural: {{ p.sindicato }} · {{ p.idade }} anos</div>
+        {% if p.telefone %}<div style="color:#4F6354">📞 {{ p.telefone }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:14px 24px 20px">
+      <a class="btn secundario" href="{{ url_for('admin_sindicatos_aniversarios') }}">Ver calendário</a>
+      <button type="button" class="btn" onclick="document.getElementById('aviso-niver').remove()">Fechar</button>
+    </div>
+  </div>
+</div>
+{% endif %}
 {% block extra_scripts %}{% endblock %}
 </body>
 </html>
